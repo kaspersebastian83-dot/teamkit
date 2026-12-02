@@ -264,7 +264,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy);margin:0}
       <button class="sp-knopf" id="btnWaehlen" type="button">Archivordner wählen …</button>
       <button class="sp-knopf" id="btnProbe" type="button">Nur ausprobieren</button>
     </div>
-    <p class="klein ohne">„Nur ausprobieren“ braucht keinen Ordner: Einträge bleiben dann allein in diesem Browser und sind für niemanden sonst sichtbar.</p>
+    <p class="klein ohne" id="probeText">„Nur ausprobieren“ braucht keinen Ordner: Einträge bleiben dann allein in diesem Browser und sind für niemanden sonst sichtbar.</p>
   </section>
 
   <!-- Guten Morgen: einmal am Tag -->
@@ -347,8 +347,9 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy);margin:0}
      g-<JJJJMMTT>-<zufall>.json        „Gilt jetzt“-Beitrag, bleibt bis „erledigt“
      r-<Beitrags-ID>~<Kürzel>.json     Reaktion einer Person (Umfrage, Danke, Antworten)
    Liest: Fotos/<Kürzel>.jpg|png und <Archivordner>/_Spektron-Mitarbeiter.json. Löscht nie Dateien. */
-const APP_VERSION = '0.5.3';
+const APP_VERSION = '0.5.4';
 const AENDERUNGEN = [
+  ['0.5.4', '02.12.2026', 'In der Projektzentrale gibt es „Nur ausprobieren“ nicht mehr – dort sähe sonst niemand, was du postest. An eigenen Beiträgen steht statt des Danke-Knopfs nur noch, wie oft sich jemand bedankt hat. „Wieder aktiv machen“ im Archiv führt zurück zu „Gilt jetzt“ und zeigt den Beitrag. Enter im Namensfeld übernimmt den Namen.'],
   ['0.5.3', '02.12.2026', 'Kleinigkeiten aus dem Durchklicken: Die Meldung nach dem Posten hat keinen doppelten Punkt mehr („bis Fr, 18.12.“). „Über TeamKit“ erklärt den Team-Knopf der Projektzentrale in Alltagssprache statt mit Technikbegriffen. Kein schwarzer Rahmen mehr um die Überschrift der Zugangsseite. „Übernehmen“ ohne Namen sagt jetzt, was fehlt.'],
   ['0.5.2', '21.11.2026', 'In der Projektzentrale: Öffnet sich TeamKit auf einem langsamen Rechner erst, wenn man schon wieder in der Projektzentrale ist, bleibt der Tastatur-Fokus dort – Esc und F1 gehen nicht mehr versehentlich an TeamKit. Das Menü oben rechts heißt „Mehr …“ wie in den anderen Spektron-Apps, der Link darin „💬 Rückmeldung ↗“ (Tooltip „Fehler oder Wunsch melden“).'],
   ['0.5.1', '20.11.2026', 'Ein vergangenes Datum ohne Jahr im Text („Fotos vom Sommerfest 12.09.“) hält eine Notiz nicht mehr 60 Tage – sie gilt wie ohne Datum bis heute Abend; ein Datum kurz nach dem Jahreswechsel („09.01.“ im Dezember) zählt weiter. Neu unter „⋯“: „Fehler oder Wunsch melden“ (Rückmeldung mit TeamKit und Version vorgewählt).'],
@@ -553,7 +554,8 @@ async function start() {
   $('version').textContent = 'v' + APP_VERSION;
   $('mRueck').href = '../rueckmeldung/?app=teamkit&version=' + encodeURIComponent(APP_VERSION);
   $('aenderungen').innerHTML = AENDERUNGEN.map(a => `<li><b>${esc(a[0])}</b> (${esc(a[1])}): ${esc(a[2])}</li>`).join('');
-  if (EIN) { $('marke').hidden = true; $('btnZurueck').hidden = false; if (PARAM.get('projekt')) $('zurueckText').textContent = 'Zurück zum Projekt ' + PARAM.get('projekt').slice(0, 40); }   // ?projekt= nur noch zur Kompatibilität – Hauptweg ist „oeffnen“
+  if (EIN) { $('marke').hidden = true; $('btnZurueck').hidden = false; $('btnProbe').hidden = $('probeText').hidden = true;   // in der Projektzentrale kein Probe-Modus: Beiträge sähe sonst niemand
+    if (PARAM.get('projekt')) $('zurueckText').textContent = 'Zurück zum Projekt ' + PARAM.get('projekt').slice(0, 40); }   // ?projekt= nur noch zur Kompatibilität – Hauptweg ist „oeffnen“
   if (/^https?:$/.test(location.protocol) && location.hostname !== '127.0.0.1' && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   if (PARAM.has('probe')) return probeStart();
   if (!('showDirectoryPicker' in window)) { zugang('Bitte Edge oder Chrome benutzen', 'TeamKit braucht den Zugriff auf Ordner, den nur Edge und Chrome haben.', { keinWaehlen: true, grund: 'browser' }); return; }
@@ -721,7 +723,9 @@ function antwortenHtml(e, r) {
 }
 function aktionenHtml(e, r, mitDanke) {
   const mein = r.find(x => istIch(x.von)), danke = r.filter(x => x.danke).length, antw = r.reduce((s, x) => s + x.texte.length, 0);
-  return (mitDanke ? `<button class="akt" type="button" data-aktion="danke" data-id="${e.id}" aria-pressed="${!!mein && mein.danke}">${ICON.danke}Danke${danke ? ' · ' + danke : ''}</button>` : '')
+  if (mitDanke && istIch(e.von)) mitDanke = !!danke;   // eigener Beitrag: kein Danke-Knopf, nur die Zahl
+  return (mitDanke && istIch(e.von) ? `<span class="klein">${danke}× Danke</span>`
+    : mitDanke ? `<button class="akt" type="button" data-aktion="danke" data-id="${e.id}" aria-pressed="${!!mein && mein.danke}">${ICON.danke}Danke${danke ? ' · ' + danke : ''}</button>` : '')
     + (S.antwortOffen === e.id ? '' : `<button class="akt" type="button" data-aktion="antworten" data-id="${e.id}">${ICON.antw}Antworten${antw ? ' · ' + antw : ''}</button>`);
 }
 function frageHtml(e, ja, nein, wort) {
@@ -903,7 +907,7 @@ document.addEventListener('click', async ev => {
   else if (a === 'frage-nein') { S.frage = ''; render(); }
   else if (a === 'abnehmen' && e && istIch(e.von)) { S.frage = ''; if (await speichern('kurz', { text: e.text, umfrage: e.umfrage, bis: e.bis, ...(e.termin ? { termin: e.termin } : {}), ...(e.zeit ? { zeit: e.zeit } : {}), ...(e.farbe >= 0 ? { farbe: e.farbe } : {}), geloescht: true }, e)) toast('Abgenommen.'); render(); }
   else if (a === 'erledigt' && e && istIch(e.von)) { S.frage = ''; S.offen.delete(id); if (await speichern('gilt', { ...giltDaten(e), erledigt: { am: new Date().toISOString(), von: ich() } }, e)) toast('Ins Archiv verschoben.'); render(); }
-  else if (a === 'wieder' && e && istIch(e.von)) { S.frage = ''; const d = giltDaten(e); delete d.erledigt; if (await speichern('gilt', d, e)) toast('Wieder unter „Gilt jetzt“.'); render(); }
+  else if (a === 'wieder' && e && istIch(e.von)) { S.frage = ''; const d = giltDaten(e); delete d.erledigt; if (await speichern('gilt', d, e)) { toast('Wieder unter „Gilt jetzt“.'); if (S.ansicht === 'archiv') { S.offen.add(id); zeige('team'); const z = document.querySelector(`#tGilt [data-aktion="auf"][data-id="${CSS.escape(id)}"]`); if (z) { z.scrollIntoView({ block: 'center' }); z.focus({ preventScroll: true }); } return; } } render(); }
   else if (a === 'g-bearbeiten' && e && istIch(e.von)) giltFormAuf(e);
   else if (a === 'kopieren') { try { await navigator.clipboard.writeText(k.dataset.wert); toast('Pfad kopiert.'); } catch (x) { toast('Kopieren ging nicht – bitte von Hand markieren.'); } }
   else if (a === 'schreiben') { S.schreiben = await erlaubt(S.tk, 'readwrite', true); meldung('warn', S.schreiben ? '' : '<span>Ohne Erlaubnis kann TeamKit nur lesen.</span><button class="sp-knopf" type="button" data-aktion="schreiben">Schreiben erlauben</button>', 'schreiben'); }
@@ -969,6 +973,7 @@ $('btnErlauben').onclick = () => verbinden(true);
 $('btnAnlegen').onclick = ordnerAnlegen;
 $('btnWaehlen').onclick = archivWaehlen;
 $('btnProbe').onclick = probeStart;
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id === 'nameFrei') { ev.preventDefault(); document.querySelector('[data-aktion="name"]').click(); } });   // Enter im Namensfeld = „Übernehmen“
 $('btnArchiv').onclick = () => { $('aSuche').value = ''; zeige('archiv'); };
 $('mMorgen').onclick = () => zeige('morgen');
 $('mArchiv').onclick = () => { $('aSuche').value = ''; zeige('archiv'); };
