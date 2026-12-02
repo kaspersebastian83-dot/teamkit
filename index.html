@@ -231,6 +231,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy);margin:0}
 .gruss .cap{font-size:12px;font-weight:600;color:var(--sp-muted)}
 .fuss{justify-content:flex-end;gap:16px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;font-size:14px;max-width:90vw;z-index:9}
+#zugangTitel:focus{outline:none}   /* Fokus nur fürs Vorlesen gesetzt – kein schwarzer Rahmen um die Überschrift */
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -329,7 +330,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy);margin:0}
     <h2 class="titel-l">TeamKit <span id="version" class="klein"></span></h2>
     <p class="ohne">Was ist heute und morgen los, und was gilt im Büro. Alles liegt im Ordner <code>_TeamKit</code> im Archivordner – je Beitrag eine kleine Datei. TeamKit liest sonst nur die Mitarbeiterliste und fasst keine Projektordner an. Nichts verlässt das Büro.</p>
     <p style="margin:0">Fotos: <code>_TeamKit\Fotos\&lt;Kürzel&gt;.jpg</code> (Kürzel wie am Ende der Projektordner, z. B. <code>Nad.jpg</code>). Wer kein Foto hat, erscheint mit seinen Initialen.</p>
-    <p class="ohne klein">Einbettung: Die Projektzentrale lädt TeamKit unsichtbar als <code>?eingebettet=1</code> und spricht per Nachricht mit ihm (nur gleiche Adresse). TeamKit meldet seinen Stand („stand“) und „schliessen“; die Projektzentrale schickt „oeffnen“ und „zu“. Solange TeamKit unsichtbar ist, gilt nichts als gesehen.</p>
+    <p class="ohne klein">In der Projektzentrale öffnet der Knopf „Team“ TeamKit. Die Zahl daran zeigt neue „Gilt jetzt“-Beiträge; als gesehen gilt etwas erst, wenn du TeamKit geöffnet hast.</p>
     <ul id="aenderungen" class="klein" style="margin:0;padding-left:18px"></ul>
     <div class="zeile"><button class="sp-knopf" type="button" data-aktion="zu-team">Zurück</button></div>
   </section>
@@ -346,8 +347,9 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy);margin:0}
      g-<JJJJMMTT>-<zufall>.json        „Gilt jetzt“-Beitrag, bleibt bis „erledigt“
      r-<Beitrags-ID>~<Kürzel>.json     Reaktion einer Person (Umfrage, Danke, Antworten)
    Liest: Fotos/<Kürzel>.jpg|png und <Archivordner>/_Spektron-Mitarbeiter.json. Löscht nie Dateien. */
-const APP_VERSION = '0.5.2';
+const APP_VERSION = '0.5.3';
 const AENDERUNGEN = [
+  ['0.5.3', '02.12.2026', 'Kleinigkeiten aus dem Durchklicken: Die Meldung nach dem Posten hat keinen doppelten Punkt mehr („bis Fr, 18.12.“). „Über TeamKit“ erklärt den Team-Knopf der Projektzentrale in Alltagssprache statt mit Technikbegriffen. Kein schwarzer Rahmen mehr um die Überschrift der Zugangsseite. „Übernehmen“ ohne Namen sagt jetzt, was fehlt.'],
   ['0.5.2', '21.11.2026', 'In der Projektzentrale: Öffnet sich TeamKit auf einem langsamen Rechner erst, wenn man schon wieder in der Projektzentrale ist, bleibt der Tastatur-Fokus dort – Esc und F1 gehen nicht mehr versehentlich an TeamKit. Das Menü oben rechts heißt „Mehr …“ wie in den anderen Spektron-Apps, der Link darin „💬 Rückmeldung ↗“ (Tooltip „Fehler oder Wunsch melden“).'],
   ['0.5.1', '20.11.2026', 'Ein vergangenes Datum ohne Jahr im Text („Fotos vom Sommerfest 12.09.“) hält eine Notiz nicht mehr 60 Tage – sie gilt wie ohne Datum bis heute Abend; ein Datum kurz nach dem Jahreswechsel („09.01.“ im Dezember) zählt weiter. Neu unter „⋯“: „Fehler oder Wunsch melden“ (Rückmeldung mit TeamKit und Version vorgewählt).'],
   ['0.5.0', '17.11.2026', 'Vorbereitet für die Projektzentrale: TeamKit läuft dort unsichtbar im Rahmen, meldet seinen Stand auch ohne Zugriff (bereit/grund), öffnet sich auf Nachricht – auf Wunsch direkt bei einem „Gilt jetzt“-Beitrag – und schließt mit „Zurück“ oder Esc. Unsichtbar geladen gilt nichts als gesehen. Testseite rahmen-test.html.'],
@@ -859,7 +861,7 @@ $('kurzForm').addEventListener('submit', async ev => {
   const bis = t ? abend(t) : bisAus($('kDauer').value, text);
   if (await speichern('kurz', { text, umfrage: $('kUmfrage').checked, bis: bis.toISOString(), ...(t ? { termin: isoTag(t), farbe: naechsteFarbe(), ...(zeit ? { zeit } : {}) } : {}) }, null, t)) {
     $('kText').value = ''; $('kUmfrage').checked = false; $('kDauer').value = 'auto'; $('kZeit').value = ''; S.termin = null;
-    toast(t ? 'Termin eingetragen – ' + terminText(isoTag(t), zeit) + '.' : 'Gepostet – ' + bisText(bis) + '.'); render();
+    toast(t ? 'Termin eingetragen – ' + terminText(isoTag(t), zeit) + '.' : 'Gepostet – ' + bisText(bis).replace(/\.$/, '') + '.'); render();   // „bis Fr, 18.12.“ endet schon mit Punkt
   }
 });
 function giltFormAuf(e) {
@@ -906,7 +908,7 @@ document.addEventListener('click', async ev => {
   else if (a === 'kopieren') { try { await navigator.clipboard.writeText(k.dataset.wert); toast('Pfad kopiert.'); } catch (x) { toast('Kopieren ging nicht – bitte von Hand markieren.'); } }
   else if (a === 'schreiben') { S.schreiben = await erlaubt(S.tk, 'readwrite', true); meldung('warn', S.schreiben ? '' : '<span>Ohne Erlaubnis kann TeamKit nur lesen.</span><button class="sp-knopf" type="button" data-aktion="schreiben">Schreiben erlauben</button>', 'schreiben'); }
   else if (a === 'neuladen') { await laden(); render(); }
-  else if (a === 'name') { const n = (($('nameFrei') || {}).value || '').trim(); if (n) { lokal.set('teamkit-name', n.slice(0, 40)); ichBanner(); render(); } }
+  else if (a === 'name') { const n = (($('nameFrei') || {}).value || '').trim(); if (n) { lokal.set('teamkit-name', n.slice(0, 40)); ichBanner(); render(); } else { toast('Bitte erst deinen Namen eintragen.'); $('nameFrei').focus(); } }
 });
 document.addEventListener('submit', ev => {
   const f = ev.target.closest('form[data-antwort]'); if (!f) return;
