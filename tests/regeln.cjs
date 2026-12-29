@@ -14,8 +14,11 @@ function sitzung(lokal = {}){
     localStorage: { getItem: k => speicher.has(k) ? speicher.get(k) : null, setItem: (k, v) => speicher.set(k, String(v)) } });
   c.window.parent = c.window; c.meldung = () => {};
   c.istIch = v => !!v && v.kuerzel === lokal.ich;   // Personen-Abschnitt braucht den Ordner – hier nur das Kürzel
-  vm.runInContext(stueck('const TK_ORDNER', '/* ---------- Helfer') + stueck('/* ---------- Lesen', '/* ---------- Schreiben') +
-    '\nglobalThis.T = { S, erkenneTag, bisAus, laden, giltNeu, kurzAktiv, K: { KURZ_DATUM_MAX, UEBERGANG_TAG } };', c);
+  c.toasts = []; c.toast = t => c.toasts.push(t); c.render = () => {}; c.schreibHinweis = () => {};
+  c.ichOderFrage = () => lokal.ich ? { kuerzel: lokal.ich, name: lokal.ich } : null;
+  vm.runInContext(stueck('const TK_ORDNER', '/* ---------- Helfer') + stueck('/* ---------- Helfer', 'const ICON') + '\nmeldung = () => {}; toast = t => toasts.push(t);' +
+    stueck('/* ---------- Lesen', '/* ---------- Schreiben') + stueck('/* ---------- Schreiben', '/* ---------- Anzeige') +
+    '\nglobalThis.T = { S, erkenneTag, bisAus, laden, giltNeu, giltGesehenMerken, seit, reaktion, toasts, kurzAktiv, K: { KURZ_DATUM_MAX, UEBERGANG_TAG } };', c);
   return c.T;
 }
 let n = 0; const ok = async (name, fn) => { await fn(); n++; console.log('OK ' + name); };
@@ -41,6 +44,63 @@ const de = d => d.toLocaleDateString('de-DE');
     assert.equal(de(T.bisAus('auto', 'Fotos vom Sommerfest 12.09. liegen im Ordner')), '20.11.2026');
     assert.equal(de(T.bisAus('auto', 'Fotos vom 12.09. – Treffen am 25.11.')), '25.11.2026', 'vergangenes Datum übersprungen, nächster Treffer zählt');
     assert.equal(T.erkenneTag('Rückblick 15.10.'), null);
+  });
+
+  await ok('Datum im Text: Tageszeiten und Monatsnamen (0.5.5)', () => {
+    const T = sitzung(), bis = t => de(T.bisAus('auto', t));   // heute = Freitag, 20.11.2026
+    assert.equal(bis('Heute Morgen war der Techniker da'), '20.11.2026');
+    assert.equal(bis('Wer war am Morgen im Lager?'), '20.11.2026');
+    assert.equal(bis('Guten Morgen zusammen'), '20.11.2026');
+    assert.equal(bis('Montag Morgen Frühstück'), '23.11.2026', 'nicht „morgen“');
+    assert.equal(bis('Dienstagmittag Grillen'), '24.11.2026');
+    assert.equal(bis('morgen früh Besprechung'), '21.11.2026');
+    assert.equal(bis('Treffen am 8. Januar'), '8.1.2027');
+    assert.equal(bis('Feier 3. Dez. um 18 Uhr'), '3.12.2026');
+    assert.equal(bis('Feier 3. Dezember 20 Uhr'), '3.12.2026', '20 Uhr ist kein Jahr');
+    assert.equal(bis('Messe 5. Januar 2027'), '5.1.2027');
+    assert.equal(bis('Im 2. Maische-Raum'), '20.11.2026');
+    assert.equal(T.erkenneTag('Treffen am 8. Januar').wort, '8. Januar');
+    assert.equal(T.seit('2025-03-04T08:00:00Z'), 'seit 04.03.2025', 'Vorjahr mit Jahr');
+  });
+
+  /** _TeamKit im Speicher: genug für laden/schreibe */
+  const ordner = () => {
+    const d = new Map(); let mod = 1;
+    const griff = name => ({ kind: 'file', getFile: async () => { const x = d.get(name); if (x.kaputt) throw Object.assign(new Error('locked'), { name: 'NotReadableError' }); return { lastModified: x.mod, size: x.text.length, text: async () => x.text }; },
+      createWritable: async () => { let t = ''; return { write: async x => { t += x; }, close: async () => { d.set(name, { text: t, mod: ++mod }); } }; } });
+    return { d, lege: (name, o) => d.set(name, { text: JSON.stringify(o), mod: ++mod }),
+      entries: async function* (){ for (const n of [...d.keys()]) yield [n, griff(n)]; },
+      getFileHandle: async (n, o) => { if (!d.has(n) && !(o && o.create)) throw Object.assign(new Error('nf'), { name: 'NotFoundError' }); return griff(n); } };
+  };
+  const post = (id, k = 'Nad') => ({ format: 'teamkit-kurz', version: 1, id, text: 'Kuchen', bis: '2026-11-20T23:59:00', am: '2026-11-20T08:00:00Z', von: { name: k, kuerzel: k } });
+  const ID = 'k-20261120-aaaaaa', RF = `r-${ID}~Ben.json`;
+
+  await ok('Reaktionen: schnell hintereinander und aus einem zweiten Fenster geht nichts verloren (0.5.5)', async () => {
+    const T = sitzung({ ich: 'Ben' }), o = ordner(); o.lege(ID + '.json', post(ID)); T.S.tk = o; T.S.schreiben = true; await T.laden();
+    const [a, b] = await Promise.all([T.reaktion(ID, x => { x.danke = true; }), T.reaktion(ID, x => { x.texte.push({ text: 'Lecker', am: '2026-11-20T09:00:00Z' }); })]);
+    assert.deepEqual([a, b], [true, true]);
+    let r = JSON.parse(o.d.get(RF).text); assert.equal(r.danke, true); assert.equal(r.texte.length, 1);
+    r.texte.push({ text: 'aus dem zweiten Fenster', am: '2026-11-20T09:01:00Z' }); o.lege(RF, r);   // dieses Fenster weiß davon noch nichts
+    await T.reaktion(ID, x => { x.danke = false; });
+    r = JSON.parse(o.d.get(RF).text); assert.equal(r.danke, false); assert.deepEqual(r.texte.map(t => t.text), ['Lecker', 'aus dem zweiten Fenster']);
+    o.d.get(RF).kaputt = true; const vorher = o.d.get(RF).text;
+    assert.equal(await T.reaktion(ID, x => { x.danke = true; }), false, 'nicht lesbar → nicht überschreiben'); assert.equal(o.d.get(RF).text, vorher);
+    assert.match(T.toasts.at(-1), /^Nicht gespeichert: die Datei ist gerade nicht lesbar/);
+  });
+
+  await ok('Eine gesperrte Datei blendet die anderen nicht aus und wird später wieder gelesen (0.5.5)', async () => {
+    const T = sitzung(), o = ordner(), ID2 = 'k-20261120-bbbbbb'; o.lege(ID + '.json', post(ID)); o.lege(ID2 + '.json', post(ID2)); T.S.tk = o;
+    o.d.get(ID + '.json').kaputt = true; await T.laden(); assert.deepEqual([...T.S.kurz.map(e => e.id)], [ID2]);
+    o.d.get(ID + '.json').kaputt = false; await T.laden(); assert.equal(T.S.kurz.length, 2);
+    o.d.get(ID + '.json').kaputt = true; await T.laden(); assert.equal(T.S.kurz.length, 2, 'schon gelesen: bleibt stehen');
+  });
+
+  await ok('„Gesehen“ ist nur, was schon auf dem Schirm stand (0.5.5)', () => {
+    const T = sitzung({ ich: 'Ben' });
+    T.S.gezeigt = '2026-11-20T08:30:00.000Z'; T.giltGesehenMerken();
+    const g = (id, am) => ({ id, art: 'gilt', am, von: { name: 'Nad', kuerzel: 'Nad' }, erledigt: null });
+    T.S.gilt = [g('g1', '2026-11-20T08:00:00Z'), g('g2', '2026-11-20T08:45:00Z')];
+    assert.deepEqual([...T.giltNeu().map(e => e.id)], ['g2'], 'g2 kam nach dem letzten Zeichnen');
   });
 
   await ok('Lesefenster: kurze Beiträge der letzten 62 Tage, Termine nach ihrem Tag, Übergangstag, gelöschte und fremde Dateien nicht', async () => {

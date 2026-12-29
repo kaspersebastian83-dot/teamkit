@@ -21,7 +21,8 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const fromNet = fetch(req, { cache: 'no-store' }).then(res => {
-      if (res.ok && res.type === 'basic') cache.put(req.mode === 'navigate' ? INDEX : req, res.clone());
+      const istApp = [SCOPE, INDEX].includes(req.url.split(/[?#]/)[0]);   // nur die App selbst als Startseite merken, nicht rahmen-test.html
+      if (res.ok && res.type === 'basic' && (istApp || req.mode !== 'navigate')) cache.put(istApp ? INDEX : req, res.clone());
       return res;
     });
     const timeout = new Promise(res => setTimeout(() => res(null), 4000));

@@ -17,7 +17,7 @@ function welt({ ansicht = 'team', hatFokus = true, eintrag = false, morgen = fal
     document: { hasFocus: () => hatFokus, querySelector: s => /\.los/.test(s) ? el('los') : /data-aktion="auf"/.test(s) ? el('gilt-auf') : null },
     CSS: { escape: s => s },
     laden: async () => true, giltAktiv: () => eintrag ? [{ id: 'g1' }] : [], teamZeigen(){ ctx.S.ansicht = 'team'; }, zeige(a){ ctx.S.ansicht = a; },
-    morgenFaellig: () => morgen, melden(){}
+    morgenFaellig: () => morgen, melden(){}, ichBanner(){}
   };
   vm.createContext(ctx); vm.runInContext(code + '\nthis.oeffnen = oeffnen;', ctx);
   return ctx;
