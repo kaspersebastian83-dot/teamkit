@@ -274,7 +274,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy);margin:0}
       <section class="spalte"><div class="ue"><h3>Heute &amp; morgen</h3><span>verschwindet von selbst</span></div><div id="mBald" class="spalte"></div></section>
       <section class="spalte"><div class="ue"><h3>Neu für dich</h3><span id="mNeuZahl"></span></div><div id="mNeu" class="spalte"></div></section>
     </div>
-    <div class="zeile fuss"><span class="klein">Morgen früh wieder – oder jederzeit über „Alles anzeigen“.</span>
+    <div class="zeile fuss"><span class="klein" id="mFuss">Morgen früh wieder – oder jederzeit über „Alles anzeigen“.</span>
       <button class="los" type="button" data-aktion="los"><span id="losText">Los geht’s</span> <svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
   </section>
 
@@ -329,7 +329,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy);margin:0}
   <section id="ueber" class="karte" hidden>
     <h2 class="titel-l">TeamKit <span id="version" class="klein"></span></h2>
     <p class="ohne">Was ist heute und morgen los, und was gilt im Büro. Alles liegt im Ordner <code>_TeamKit</code> im Archivordner – je Beitrag eine kleine Datei. TeamKit liest sonst nur die Mitarbeiterliste und fasst keine Projektordner an. Nichts verlässt das Büro.</p>
-    <p style="margin:0">Fotos: <code>_TeamKit\Fotos\&lt;Kürzel&gt;.jpg</code> (Kürzel wie am Ende der Projektordner, z. B. <code>Nad.jpg</code>). Wer kein Foto hat, erscheint mit seinen Initialen.</p>
+    <p style="margin:0">Fotos: <code>_TeamKit\Fotos\&lt;Kürzel&gt;.jpg</code> (Kürzel wie am Ende der Projektordner, z. B. <code>Nad.jpg</code>). Höchstens 2 MB groß. Wer kein Foto hat, erscheint mit seinen Initialen.</p>
     <p class="ohne klein">In der Projektzentrale öffnet der Knopf „Team“ TeamKit. Die Zahl daran zeigt neue „Gilt jetzt“-Beiträge; als gesehen gilt etwas erst, wenn du TeamKit geöffnet hast.</p>
     <ul id="aenderungen" class="klein" style="margin:0;padding-left:18px"></ul>
     <div class="zeile"><button class="sp-knopf" type="button" data-aktion="zu-team">Zurück</button></div>
@@ -347,8 +347,9 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy);margin:0}
      g-<JJJJMMTT>-<zufall>.json        „Gilt jetzt“-Beitrag, bleibt bis „erledigt“
      r-<Beitrags-ID>~<Kürzel>.json     Reaktion einer Person (Umfrage, Danke, Antworten)
    Liest: Fotos/<Kürzel>.jpg|png und <Archivordner>/_Spektron-Mitarbeiter.json. Löscht nie Dateien. */
-const APP_VERSION = '0.5.4';
+const APP_VERSION = '0.5.5';
 const AENDERUNGEN = [
+  ['0.5.5', '29.12.2026', 'Antworten, Danke und Umfragen gehen nicht mehr verloren, wenn TeamKit in zwei Fenstern offen ist, man schnell hintereinander klickt oder das Speichern scheitert. „Wer bist du?“ reagiert wieder auf die Auswahl, und „Ich bin … ändern“ behält deinen Namen, bis du einen neuen wählst. Zweimal Enter postet nur einmal. Datum im Text: „Freitagmittag“, „Freitag Morgen“ und „8. Januar“ werden erkannt, „heute Morgen“ heißt nicht mehr „morgen“. Bei mehreren Tagen („4.1. bis 8.1.“, „Montag bis Mittwoch“) bleibt eine Notiz bis zum letzten Tag. „Gilt jetzt“ zählt erst als gesehen, wenn es auf dem Schirm stand. Auf der Guten-Morgen-Seite lassen sich Beiträge zuklappen. Eine kurz gesperrte Datei blendet nicht mehr alles aus, und ein getrenntes Netzlaufwerk heißt nicht mehr „Ordner fehlt“.'],
   ['0.5.4', '02.12.2026', 'In der Projektzentrale gibt es „Nur ausprobieren“ nicht mehr – dort sähe sonst niemand, was du postest. An eigenen Beiträgen steht statt des Danke-Knopfs nur noch, wie oft sich jemand bedankt hat. „Wieder aktiv machen“ im Archiv führt zurück zu „Gilt jetzt“ und zeigt den Beitrag. Enter im Namensfeld übernimmt den Namen.'],
   ['0.5.3', '02.12.2026', 'Kleinigkeiten aus dem Durchklicken: Die Meldung nach dem Posten hat keinen doppelten Punkt mehr („bis Fr, 18.12.“). „Über TeamKit“ erklärt den Team-Knopf der Projektzentrale in Alltagssprache statt mit Technikbegriffen. Kein schwarzer Rahmen mehr um die Überschrift der Zugangsseite. „Übernehmen“ ohne Namen sagt jetzt, was fehlt.'],
   ['0.5.2', '21.11.2026', 'In der Projektzentrale: Öffnet sich TeamKit auf einem langsamen Rechner erst, wenn man schon wieder in der Projektzentrale ist, bleibt der Tastatur-Fokus dort – Esc und F1 gehen nicht mehr versehentlich an TeamKit. Das Menü oben rechts heißt „Mehr …“ wie in den anderen Spektron-Apps, der Link darin „💬 Rückmeldung ↗“ (Tooltip „Fehler oder Wunsch melden“).'],
@@ -365,7 +366,7 @@ const AENDERUNGEN = [
   ['0.1.0', '17.11.2026', 'Erste Fassung mit zwei Reitern (ersetzt).'],
 ];
 const TK_ORDNER = '_TeamKit', FOTO_ORDNER = 'Fotos', MA_FILE = '_Spektron-Mitarbeiter.json', ICH_KEY = 'spektron-ich';
-const KURZ_MAX_TAGE = 7, KURZ_DATUM_MAX = 60, TERMIN_MAX = 365, MAX_BYTES = 30000;
+const KURZ_MAX_TAGE = 7, KURZ_DATUM_MAX = 60, TERMIN_MAX = 365, MAX_BYTES = 30000, ANTWORTEN_MAX = 20;
 const UEBERGANG_TAG = '20261117';   // Termine aus 0.4.0–0.4.2 tragen das Anlegedatum im Namen → immer lesen. In 0.5 entfernen.   // gewählte Dauer höchstens 1 Woche; ein Datum im Text („18.12.“) bis 60 Tage
 const PARAM = new URLSearchParams(location.search);
 const EIN = PARAM.has('eingebettet');
@@ -385,8 +386,9 @@ const SUITE = {
 const S = {
   archiv: null, tk: null, schreiben: false, probe: false,
   personen: [], kurz: [], gilt: [], reakt: new Map(), fotos: new Map(), cache: new Map(),
-  ansicht: 'zugang', grund: '', offen: new Set(), giltBearbeite: null, giltZeigen: false, antwortOffen: '', frage: '', meldungen: [],
+  ansicht: 'zugang', grund: '', offen: new Set(), giltBearbeite: null, giltZeigen: false, antwortOffen: '', frage: '', meldungen: new Map(),
   giltGesehenAnzeige: '', stand: '', termin: null, kalMonat: null, morgenNeu: 0, renderFaellig: false, tagStand: '',
+  gelesen: '', gezeigt: '', morgenAuf: new Set(), postet: false, giltStart: '',
 };
 
 /* ---------- Zeit ---------- */
@@ -426,27 +428,49 @@ function wann(iso) {
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.` + (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() : '');
 }
 const datum = iso => { const d = new Date(iso); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
-const seit = iso => { const d = new Date(iso); const n = tageBis(d); return n === 0 ? 'seit heute' : n === -1 ? 'seit gestern' : `seit ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.`; };
-/** Tag aus dem Text erkennen: „heute“, „morgen“, „übermorgen“, Wochentage, „20.11.“ / „20.11.2026“. Gibt {tag, wort} oder null. */
+const seit = iso => { const d = new Date(iso); const n = tageBis(d); return n === 0 ? 'seit heute' : n === -1 ? 'seit gestern' : `seit ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.` + (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() : ''); };
+/** Tag aus dem Text erkennen: „heute“, „morgen“, „übermorgen“, Wochentage, „20.11.“ / „20.11.2026“ / „8. Januar“. Gibt {tag, wort} oder null.
+    Mehrere Tage am Stück („4.1. bis 8.1.“, „Montag bis Mittwoch“, „4.1. und 5.1.“): der letzte zählt (Dr. S, 30.12.2026). */
 const B = '(?<![a-zäöüß])', E = '(?![a-zäöüß])';
+const MONATE = ['jan', 'feb', 'mär', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'];
+/** „20.11.“, „20.11.26“, „20.11.2026“ oder „8. Januar“, „8. Jan. 2027“ – fünf Gruppen, siehe datumAus */
+const DATUM_Q = '(?<!\\d)(\\d{1,2})\\.(?:(\\d{1,2})\\.(\\d{4}|\\d{2})?(?!\\d)|\\s?(januar|jan|februar|feb|märz|april|apr|mai|juni|juli|august|aug|september|sept|sep|oktober|okt|november|nov|dezember|dez)(?![a-zäöüß])(?:\\.?\\s(20\\d\\d)(?!\\d))?)';
+const TAGE_Q = WOCHENTAGE.join('|').toLowerCase(), ZEIT_Q = 'abend|morgen|früh|vormittag|mittag|nachmittag|nacht';
+const TAG_Q = `${B}(${TAGE_Q})(?:${ZEIT_Q})?s?${E}`;
+/** Nächster Tag direkt dahinter: Uhrzeit/Tageszeit überspringen, dann „bis“, „–“, „und“ oder Komma, dann Datum, Wochentag oder (über)morgen. */
+const WEITER_RE = new RegExp(`^(?:\\s+(?:${ZEIT_Q})${E})?(?:,?\\s*(?:(?:ab|um)\\s+)?\\d{1,2}(?:[:.]\\d\\d)?\\s*uhr)?(?:\\s*(?:[–—-]|,?\\s*(?:bis|und)${E}|,)\\s*(?:(?:einschließlich|zum|am|den)\\s+)*)(?:(?:(?:${TAGE_Q}),?\\s+(?:(?:den|dem)\\s+)?)?${DATUM_Q}|${TAG_Q}|${B}(übermorgen|morgen)${E})`);
+/** Datum aus den Gruppen von DATUM_Q, frühestens am Tag ab – sonst null. Ohne Jahr ins nächste Jahr nur, wenn es bald ist („09.01.“ im
+    Dezember) – ein vergangenes Datum („Sommerfest 12.09.“) zählt nicht (Audit Lauf 3, C12); „31.02.“ gibt es nicht. */
+function datumAus(m, ab) {
+  const jahr = m[3] || m[5], tagZ = +m[1], mon = m[4] ? MONATE.indexOf(m[4].slice(0, 3)) + 1 : +m[2];
+  const am = y => { const d = new Date(y, mon - 1, tagZ); return d.getDate() === tagZ && d.getMonth() === mon - 1 ? d : null; };
+  if (jahr) { const d = am(jahr.length === 2 ? 2000 + +jahr : +jahr); return d && d >= ab ? d : null; }
+  let d = am(ab.getFullYear()); if (d && d >= ab) return d;
+  d = d && am(ab.getFullYear() + 1); return d && Math.round((d - ab) / 86400000) <= KURZ_DATUM_MAX ? d : null;
+}
 function erkenneTag(text) {
-  const t = String(text).toLowerCase(), h = heute0();
-  for (const m of t.matchAll(/(?<!\d)(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?(?!\d)/g)) {   // erster gültiger Treffer: „0.4.2“ und „31.02.“ zählen nicht
-    const tagZ = +m[1], mon = +m[2], y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : h.getFullYear();
-    const gueltig = d => d.getDate() === tagZ && d.getMonth() === mon - 1;
-    let d = new Date(y, mon - 1, tagZ); if (!gueltig(d)) continue;
-    // ohne Jahr ins nächste Jahr nur, wenn es bald ist („09.01.“ im Dezember) – ein vergangenes Datum („Sommerfest 12.09.“) zählt nicht (Audit Lauf 3, C12)
-    if (!m[3] && d < h) { d = new Date(y + 1, mon - 1, tagZ); if (!gueltig(d) || tageBis(d) > KURZ_DATUM_MAX) continue; }
-    if (d >= h) return { tag: d, wort: m[0] };
-  }
-  if (new RegExp(B + 'übermorgen' + E).test(t)) return { tag: plusTage(h, 2), wort: 'übermorgen' };
-  if (new RegExp(B + 'morgen' + E).test(t.replace(/guten\s+morgen/g, ''))) return { tag: plusTage(h, 1), wort: 'morgen' };
-  for (let i = 0; i < 7; i++) {
-    const w = WOCHENTAGE[i].toLowerCase();
-    if (new RegExp(B + w + 's?' + E).test(t)) return { tag: plusTage(h, (i - h.getDay() + 7) % 7), wort: WOCHENTAGE[i] };
-  }
+  const t = String(text).toLowerCase(), h = heute0(), ab = (m, tag, wort) => letzterTag(String(text), t, m, tag, wort);
+  for (const m of t.matchAll(new RegExp(DATUM_Q, 'g'))) { const d = datumAus(m, h); if (d) return ab(m, d); }   // erster gültiger Treffer: „0.4.2“ zählt nicht
+  let m = new RegExp(B + 'übermorgen' + E).exec(t); if (m) return ab(m, plusTage(h, 2), 'übermorgen');
+  // „Guten Morgen“, „heute Morgen“, „am Morgen“, „Freitag Morgen“ meinen die Tageszeit, nicht den nächsten Tag
+  m = new RegExp(`(?<!${B}(?:guten|gestern|heute|am|jeden|diesen|${TAGE_Q})\\s+)${B}morgen${E}`).exec(t); if (m) return ab(m, plusTage(h, 1), 'morgen');
+  m = new RegExp(TAG_Q).exec(t);
+  if (m) { const i = TAGE_Q.split('|').indexOf(m[1]); return ab(m, plusTage(h, (i - h.getDay() + 7) % 7), WOCHENTAGE[i]); }
   if (new RegExp(B + '(heute|heut)' + E).test(t)) return { tag: h, wort: 'heute' };
   return null;
+}
+/** Von einem erkannten Tag aus weiterlesen, solange direkt der nächste folgt. */
+function letzterTag(text, t, m, tag, wort) {
+  let ende = m.index + m[0].length, weiter = false;
+  for (let n; (n = WEITER_RE.exec(t.slice(ende)));) {
+    let d;
+    if (n[1]) d = datumAus(n, tag);
+    else if (n[6]) d = plusTage(tag, ((TAGE_Q.split('|').indexOf(n[6]) - tag.getDay() + 6) % 7) + 1);
+    else d = plusTage(heute0(), n[7] === 'morgen' ? 1 : 2);
+    if (!d || d < tag) break;
+    tag = d; ende += n[0].length; weiter = true;
+  }
+  return { tag, wort: weiter || !wort ? text.slice(m.index, ende) : wort };
 }
 function bisAus(wahl, text) {
   let d;
@@ -462,11 +486,16 @@ const sicher = k => String(k).normalize('NFC').replace(/[^A-Za-z0-9ÄÖÜäöü�
 const norm = k => String(k).normalize('NFC').toLowerCase().replace(/[^a-z0-9äöüß]+/g, '');
 let toastZeit = 0;
 function toast(text, ms) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(toastZeit); toastZeit = setTimeout(() => { t.hidden = true; }, ms || 5000); }
+/** Hinweis oben zeigen oder (html leer) wegnehmen. Nur den eigenen anfassen: Namensfeld und „Ich bin …“ daneben bleiben, wie sie sind. */
 function meldung(art, html, id) {
-  S.meldungen = S.meldungen.filter(m => m.id !== id);
-  if (html) S.meldungen.push({ art, html, id });
-  $('meldungen').innerHTML = S.meldungen.map(m => `<div class="meldung ${m.art}">${m.html}</div>`).join('');
+  const alt = S.meldungen.get(id); if (alt === art + html || (!alt && !html)) return;
+  const el = document.querySelector(`#meldungen [data-meldung="${id}"]`); if (el) el.remove();
+  if (!html) { S.meldungen.delete(id); return; }
+  S.meldungen.set(id, art + html); $('meldungen').insertAdjacentHTML('beforeend', `<div class="meldung ${art}" data-meldung="${id}">${html}</div>`);
 }
+/** Browser-Fehler auf Deutsch – die Texte des Browsers sind englisch. */
+const FEHLER = { NotAllowedError: 'keine Erlaubnis für den Ordner', NotFoundError: 'Ordner oder Datei nicht erreichbar', NoModificationAllowedError: 'die Datei ist gerade gesperrt', NotReadableError: 'die Datei ist gerade nicht lesbar', InvalidStateError: 'die Datei hat sich gerade geändert', QuotaExceededError: 'kein Platz mehr' };
+const fehlerText = e => FEHLER[e && e.name] || (e && e.name === 'Error' ? e.message : `technischer Fehler${e && e.name ? ': ' + e.name : ''}`);
 const ICON = {
   kal: '<svg class="i i-s" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   danke: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 2 2.3l-1.4 7a2 2 0 0 1-2 1.7H7V10l4-8a3 3 0 0 1 3 3.9z"/></svg>',
@@ -514,14 +543,16 @@ async function fotosLaden() {
     }
   } catch (e) { /* ohne Fotos */ }
 }
-function ichBanner() {
-  if (ich()) { meldung('', '', 'ich'); return; }
+/** „Wer bist du?“ – mit aendern auch, wenn der Name schon feststeht: Er gilt weiter (auch in den anderen Apps), bis ein neuer gewählt ist. */
+function ichBanner(aendern) {
+  const p = ich(); if (p && !aendern) { meldung('', '', 'ich'); return; }
+  const lassen = p ? '<button class="sp-knopf" type="button" data-aktion="ich-lassen">Abbrechen</button>' : '';
   if (S.personen.length) {
-    const opts = S.personen.filter(p => p.aktiv !== false).map(p => `<option value="${esc(p.ordnerKuerzel)}">${esc(p.name || p.ordnerKuerzel)}</option>`).join('');
-    meldung('info', `<span><b>Wer bist du?</b> Dein Name steht dann automatisch an deinen Beiträgen.</span><select id="ichWahl" aria-label="Wer bist du?"><option value="">Ich bin …</option>${opts}</select>`, 'ich');
+    const opts = S.personen.filter(x => x.aktiv !== false).map(x => `<option value="${esc(x.ordnerKuerzel)}"${p && p.kuerzel === x.ordnerKuerzel ? ' selected' : ''}>${esc(x.name || x.ordnerKuerzel)}</option>`).join('');
+    meldung('info', `<span><b>Wer bist du?</b> Dein Name steht dann automatisch an deinen Beiträgen.</span><select id="ichWahl" aria-label="Wer bist du?"><option value="">Ich bin …</option>${opts}</select>${lassen}`, 'ich');
     $('ichWahl').onchange = () => { if ($('ichWahl').value) { lokal.set(ICH_KEY, $('ichWahl').value); ichBanner(); render(); } };
   } else {
-    meldung('info', '<span><b>Wie heißt du?</b> Dein Name steht dann automatisch an deinen Beiträgen.</span><input type="text" id="nameFrei" maxlength="40" aria-label="Dein Name" style="max-width:220px"><button class="sp-knopf" type="button" data-aktion="name">Übernehmen</button>', 'ich');
+    meldung('info', `<span><b>Wie heißt du?</b> Dein Name steht dann automatisch an deinen Beiträgen.</span><input type="text" id="nameFrei" maxlength="40" aria-label="Dein Name" style="max-width:220px" value="${esc(p ? p.name : '')}"><button class="sp-knopf" type="button" data-aktion="name">Übernehmen</button>${lassen}`, 'ich');
   }
 }
 function ichOderFrage() {
@@ -532,10 +563,13 @@ function ichOderFrage() {
 
 /* ---------- Zugang ---------- */
 function zeige(id) {
+  if (id !== S.ansicht) S.antwortOffen = '';
+  if (id === 'morgen') S.morgenAuf = new Set();
   S.ansicht = id;
   for (const x of ['zugang', 'morgen', 'team', 'archiv', 'ueber']) $(x).hidden = x !== id;
   const drin = !!S.tk && id !== 'zugang';
   $('btnNeuLaden').hidden = !drin; $('btnZuTeam').hidden = !(drin && id === 'morgen' && !EIN);
+  for (const x of ['mMorgen', 'mArchiv', 'mIch']) $(x).hidden = !S.tk;   // ohne Ordner gäbe es dort nur leere Seiten
   $('mehr').open = false;
   render(); window.scrollTo(0, 0);
 }
@@ -543,7 +577,7 @@ function zugang(titel, text, opt) {
   opt = opt || {};
   S.grund = opt.grund || 'archiv';
   $('zugangTitel').textContent = titel; $('zugangText').innerHTML = text;
-  $('btnErlauben').hidden = !opt.erlauben; $('btnAnlegen').hidden = !opt.anlegen; $('btnWaehlen').hidden = !!opt.keinWaehlen;
+  $('btnErlauben').hidden = !opt.erlauben; $('btnErlauben').textContent = opt.nochmal ? 'Noch einmal versuchen' : 'Zugriff erlauben'; $('btnAnlegen').hidden = !opt.anlegen; $('btnWaehlen').hidden = !!opt.keinWaehlen;
   zeige('zugang'); melden();
 }
 async function erlaubt(h, mode, fragen) {
@@ -554,11 +588,11 @@ async function start() {
   $('version').textContent = 'v' + APP_VERSION;
   $('mRueck').href = '../rueckmeldung/?app=teamkit&version=' + encodeURIComponent(APP_VERSION);
   $('aenderungen').innerHTML = AENDERUNGEN.map(a => `<li><b>${esc(a[0])}</b> (${esc(a[1])}): ${esc(a[2])}</li>`).join('');
-  if (EIN) { $('marke').hidden = true; $('btnZurueck').hidden = false; $('btnProbe').hidden = $('probeText').hidden = true;   // in der Projektzentrale kein Probe-Modus: Beiträge sähe sonst niemand
+  if (EIN) { $('marke').hidden = true; $('btnZurueck').hidden = false; $('btnProbe').hidden = $('probeText').hidden = true; $('mFuss').textContent = 'Morgen früh wieder. Alles andere zeigt jederzeit der Knopf „Team“.';   // in der Projektzentrale kein Probe-Modus: Beiträge sähe sonst niemand
     if (PARAM.get('projekt')) $('zurueckText').textContent = 'Zurück zum Projekt ' + PARAM.get('projekt').slice(0, 40); }   // ?projekt= nur noch zur Kompatibilität – Hauptweg ist „oeffnen“
   if (/^https?:$/.test(location.protocol) && location.hostname !== '127.0.0.1' && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   if (PARAM.has('probe')) return probeStart();
-  if (!('showDirectoryPicker' in window)) { zugang('Bitte Edge oder Chrome benutzen', 'TeamKit braucht den Zugriff auf Ordner, den nur Edge und Chrome haben.', { keinWaehlen: true, grund: 'browser' }); return; }
+  if (!('showDirectoryPicker' in window)) { zugang('Bitte Edge oder Chrome benutzen', 'TeamKit braucht den Zugriff auf Ordner. Den haben nur Edge und Chrome auf dem PC, nicht auf dem Handy.', { keinWaehlen: true, grund: 'browser' }); return; }
   let h = null;
   try { h = await SUITE.get('teamkit-archiv') || await SUITE.get('archiv'); } catch (e) { h = null; }
   if (!h) { zugang('Archivordner wählen', 'Wähle einmal den Ordner, in dem alle Projektordner liegen – im Büro <code>C:\\Daten\\Mosaik Archivordner</code>. Hast du ihn schon in der Projektzentrale gewählt, öffne TeamKit am besten einmal von dort.', { grund: 'archiv' }); return; }
@@ -567,17 +601,23 @@ async function start() {
 async function probeStart() {
   try { S.archiv = await navigator.storage.getDirectory(); S.tk = await S.archiv.getDirectoryHandle(TK_ORDNER, { create: true }); }
   catch (e) { zugang('Ausprobieren geht hier nicht', 'Dieser Browser erlaubt keinen eigenen Speicher für die Probe.', { grund: 'browser' }); return; }
-  S.probe = true; S.schreiben = true;
+  S.probe = true; S.schreiben = true; schreibHinweis();
   meldung('info', '<span>Probe-Modus: Beiträge bleiben nur in diesem Browser und sind für niemanden sonst sichtbar.</span>', 'probe');
   await bereit();
+}
+/** Fehlt nur „_TeamKit“ oder ist der ganze Archivordner weg (Netzlaufwerk getrennt)? Der Browser meldet beides gleich. */
+async function archivDa() { try { await S.archiv.entries().next(); return true; } catch (e) { return false; } }
+function schreibHinweis() {
+  meldung('warn', S.schreiben ? '' : '<span>TeamKit darf noch nicht in <code>_TeamKit</code> schreiben. Lesen geht, Schreiben erst nach deiner Erlaubnis.</span><button class="sp-knopf" type="button" data-aktion="schreiben">Schreiben erlauben</button>', 'schreiben');
 }
 async function verbinden(fragen) {
   S.tk = null; S.probe = false; S.grund = ''; meldung('', '', 'probe');
   if (!(await erlaubt(S.archiv, 'read', fragen))) { zugang('Zugriff auf den Archivordner', `TeamKit darf den Archivordner „${esc(S.archiv.name)}“ gerade nicht lesen. Der Browser fragt einmal nach.`, { erlauben: true, grund: 'zugriff' }); return; }
   try { S.tk = await S.archiv.getDirectoryHandle(TK_ORDNER); }
-  catch (e) { zugang('Ordner „_TeamKit“ fehlt', `Im Archivordner „${esc(S.archiv.name)}“ gibt es noch keinen Ordner <code>_TeamKit</code>. Dort liegen später alle Beiträge. Das Anlegen ist einmal nötig.`, { anlegen: true, grund: 'ordner' }); return; }
-  S.schreiben = await erlaubt(S.tk, 'readwrite', fragen);
-  meldung('warn', S.schreiben ? '' : '<span>TeamKit darf noch nicht in <code>_TeamKit</code> schreiben. Lesen geht, Schreiben erst nach deiner Erlaubnis.</span><button class="sp-knopf" type="button" data-aktion="schreiben">Schreiben erlauben</button>', 'schreiben');
+  catch (e) {
+    if (!(await archivDa())) { zugang('Archivordner nicht erreichbar', `Der Archivordner „${esc(S.archiv.name)}“ lässt sich gerade nicht öffnen. Ist das Netzlaufwerk verbunden? Danach noch einmal versuchen.`, { erlauben: true, nochmal: true, grund: 'zugriff' }); return; }
+    zugang('Ordner „_TeamKit“ fehlt', `Im Archivordner „${esc(S.archiv.name)}“ gibt es noch keinen Ordner <code>_TeamKit</code>. Dort liegen später alle Beiträge. Das Anlegen ist einmal nötig.`, { anlegen: true, grund: 'ordner' }); return; }
+  S.schreiben = await erlaubt(S.tk, 'readwrite', fragen); schreibHinweis();
   await bereit();
 }
 async function bereit() {
@@ -595,7 +635,7 @@ async function archivWaehlen() {
 }
 async function ordnerAnlegen() {
   if (!(await erlaubt(S.archiv, 'readwrite', true))) { toast('Ohne Schreib-Erlaubnis lässt sich der Ordner nicht anlegen.'); return; }
-  try { await S.archiv.getDirectoryHandle(TK_ORDNER, { create: true }); } catch (e) { toast('Der Ordner ließ sich nicht anlegen: ' + (e.message || e.name)); return; }
+  try { await S.archiv.getDirectoryHandle(TK_ORDNER, { create: true }); } catch (e) { toast('Der Ordner ließ sich nicht anlegen: ' + fehlerText(e)); return; }
   await verbinden(true);
 }
 
@@ -619,40 +659,50 @@ function pruefeGilt(o, id) {
 function pruefeReaktion(o, id) {
   if (!o || o.format !== 'teamkit-reaktion' || o.zu !== id || !von(o.von)) return null;
   return { zu: id, von: von(o.von), wahl: o.wahl === 'ja' || o.wahl === 'nein' ? o.wahl : '', danke: o.danke === true,
-    texte: (Array.isArray(o.texte) ? o.texte : []).filter(t => t && typeof t.text === 'string' && isoOk(t.am)).slice(0, 20).map(t => ({ text: t.text.slice(0, 200), am: t.am })) };
+    texte: (Array.isArray(o.texte) ? o.texte : []).filter(t => t && typeof t.text === 'string' && isoOk(t.am)).slice(0, ANTWORTEN_MAX).map(t => ({ text: t.text.slice(0, 200), am: t.am })) };
 }
 async function lies(name, h) {
-  const f = await h.getFile(), alt = S.cache.get(name);
-  if (alt && alt.mod === f.lastModified && alt.size === f.size) return alt.daten;
-  let daten = null;
-  if (f.size <= MAX_BYTES) { try { daten = JSON.parse(await f.text()); } catch (e) { daten = null; } }
+  const alt = S.cache.get(name); let f, daten = null, text = '';
+  try {
+    f = await h.getFile();
+    if (alt && alt.mod === f.lastModified && alt.size === f.size) return alt.daten;
+    if (f.size <= MAX_BYTES) text = await f.text();
+  } catch (e) {   // eine Datei kurz gesperrt: die übrigen trotzdem zeigen, diese beim nächsten Mal (nicht als leer merken)
+    if (e.name === 'NotAllowedError') throw e;
+    return alt ? alt.daten : undefined;
+  }
+  try { daten = JSON.parse(text); } catch (e) { daten = null; }
   S.cache.set(name, { mod: f.lastModified, size: f.size, daten }); return daten;
 }
 let ladeNr = 0;
 async function laden() {
   if (!S.tk) return false;
-  const nr = ++ladeNr, ab = tagStr(plusTage(heute0(), -(KURZ_DATUM_MAX + 2))), kurz = [], gilt = [], reakt = new Map(), rd = [];
+  const nr = ++ladeNr, beginn = new Date().toISOString(), ab = tagStr(plusTage(heute0(), -(KURZ_DATUM_MAX + 2))), kurz = [], gilt = [], reakt = new Map(), rd = [];
+  let fehlt = 0; const hol = async (name, h) => { const o = await lies(name, h); if (o === undefined) fehlt++; return o; };
   try {
     for await (const [name, h] of S.tk.entries()) {
       if (h.kind !== 'file') continue;
       let m;
-      if ((m = K_RE.exec(name))) { if (m[1] >= ab || m[1] === UEBERGANG_TAG) { const e = pruefeKurz(await lies(name, h), `k-${m[1]}-${m[2]}`); if (e && !e.weg) kurz.push(e); } }
-      else if ((m = G_RE.exec(name))) { const e = pruefeGilt(await lies(name, h), `g-${m[1]}-${m[2]}`); if (e && !e.weg) gilt.push(e); }
+      if ((m = K_RE.exec(name))) { if (m[1] >= ab || m[1] === UEBERGANG_TAG) { const e = pruefeKurz(await hol(name, h), `k-${m[1]}-${m[2]}`); if (e && !e.weg) kurz.push(e); } }
+      else if ((m = G_RE.exec(name))) { const e = pruefeGilt(await hol(name, h), `g-${m[1]}-${m[2]}`); if (e && !e.weg) gilt.push(e); }
       else if ((m = R_RE.exec(name))) { if (m[1].startsWith('g-') || m[1].slice(2, 10) >= ab || m[1].slice(2, 10) === UEBERGANG_TAG) rd.push([name, h, m[1]]); }
     }
     const ids = new Set([...kurz, ...gilt].map(e => e.id));
-    for (const [name, h, id] of rd) { if (!ids.has(id)) continue; const r = pruefeReaktion(await lies(name, h), id); if (r) { if (!reakt.has(id)) reakt.set(id, []); reakt.get(id).push(r); } }
-  } catch (e) { meldung('err', `<span>Der Ordner <code>_TeamKit</code> ließ sich gerade nicht lesen (${esc(e.message || e.name)}).</span><button class="sp-knopf" type="button" data-aktion="neuladen">Noch einmal</button>`, 'lesen'); return false; }
+    for (const [name, h, id] of rd) { if (!ids.has(id)) continue; const r = pruefeReaktion(await hol(name, h), id); if (r) { if (!reakt.has(id)) reakt.set(id, []); reakt.get(id).push(r); } }
+  } catch (e) { meldung('err', `<span>Der Ordner <code>_TeamKit</code> ließ sich gerade nicht lesen (${esc(fehlerText(e))}).</span><button class="sp-knopf" type="button" data-aktion="neuladen">Noch einmal</button>`, 'lesen'); return false; }
   if (nr !== ladeNr) return false;
   meldung('', '', 'lesen');
+  meldung('warn', fehlt ? `<span>${fehlt === 1 ? 'Eine Datei ließ' : fehlt + ' Dateien ließen'} sich gerade nicht lesen – es kann etwas fehlen. TeamKit versucht es jede Minute noch einmal.</span>` : '', 'unlesbar');
   const neu = JSON.stringify([kurz, gilt, [...reakt]]), geaendert = neu !== S.stand;
-  S.stand = neu; S.kurz = kurz; S.gilt = gilt; S.reakt = reakt;
+  S.gelesen = beginn; S.stand = neu; S.kurz = kurz; S.gilt = gilt; S.reakt = reakt;
   melden(); return geaendert;
 }
 const kurzReihe = (a, b) => a.bis.localeCompare(b.bis) || (a.zeit || '~').localeCompare(b.zeit || '~') || b.am.localeCompare(a.am);
 const kurzAktiv = () => S.kurz.filter(e => new Date(e.bis) >= new Date());
 const giltAktiv = () => S.gilt.filter(e => !e.erledigt);
 const giltGesehen = () => lokal.get('teamkit-gilt-gesehen');
+/** Als gesehen gilt nur, was schon auf dem Schirm stand – nicht, was seit dem letzten Nachlesen dazukam. */
+const giltGesehenMerken = () => { if (S.gezeigt > giltGesehen()) lokal.set('teamkit-gilt-gesehen', S.gezeigt); };
 const giltNeu = () => giltAktiv().filter(e => e.am > giltGesehen() && !istIch(e.von));
 const kurzBald = () => kurzAktiv().filter(e => tageBis(new Date(e.bis)) <= 1);
 const morgenFaellig = () => lokal.get('teamkit-morgen') !== isoTag(new Date()) && (kurzBald().length > 0 || giltNeu().length > 0);
@@ -683,17 +733,34 @@ async function speichern(art, daten, alt, idTag) {
   const jetzt = new Date(), id = alt ? alt.id : `${art === 'kurz' ? 'k' : 'g'}-${tagStr(idTag || jetzt)}-${zufall()}`;
   const o = { format: art === 'kurz' ? 'teamkit-kurz' : 'teamkit-gilt', version: 1, id, ...daten, von: alt ? alt.von : p, am: alt ? alt.am : jetzt.toISOString(), geschriebenMit: 'TeamKit ' + APP_VERSION };
   if (alt) o.geaendert = jetzt.toISOString();
-  try { await schreibe(id + '.json', o); } catch (e) { toast('Nicht gespeichert: ' + (e.message || e.name)); return false; }
+  try { await schreibe(id + '.json', o); } catch (e) { nichtGespeichert(e); return false; }
   await laden(); return true;
 }
 const giltDaten = e => ({ titel: e.titel, text: e.text, link: e.link, wichtig: e.wichtig, ...(e.erledigt ? { erledigt: e.erledigt } : {}) });
-async function reaktion(id, aendern) {
-  const p = ichOderFrage(); if (!p || !darf()) return;
-  const alt = (S.reakt.get(id) || []).find(r => r.von.kuerzel === p.kuerzel) || { wahl: '', danke: false, texte: [] };
+function nichtGespeichert(e) {
+  if (e.name === 'NotAllowedError') { S.schreiben = false; schreibHinweis(); }
+  toast('Nicht gespeichert: ' + fehlerText(e) + '.');
+}
+/** Eigene Reaktion ändern – eine nach der anderen und immer auf Grundlage der Datei: Sonst ginge verloren, was man eben noch geklickt
+    oder in einem zweiten Fenster (Projektzentrale und TeamKit) geantwortet hat. aendern darf einen Satz zurückgeben: dann nicht speichern.
+    gespeichert läuft vor dem Neuzeichnen. Ergebnis: true, wenn gespeichert. */
+let reaktKette = Promise.resolve();
+function reaktion(id, aendern, gespeichert) {
+  const p = ichOderFrage(); if (!p || !darf()) return Promise.resolve(false);
+  const lauf = reaktKette.then(() => reaktionSpeichern(p, id, aendern, gespeichert));
+  reaktKette = lauf.catch(() => {}); return lauf;
+}
+async function reaktionSpeichern(p, id, aendern, gespeichert) {
+  const name = `r-${id}~${sicher(p.kuerzel)}.json`;
+  let alt = null;
+  try { alt = pruefeReaktion(JSON.parse(await (await (await S.tk.getFileHandle(name)).getFile()).text()), id); }
+  catch (e) { if (e.name !== 'NotFoundError' && e.name !== 'SyntaxError') { nichtGespeichert(e); return false; } }
+  alt = alt || (S.reakt.get(id) || []).find(r => r.von.kuerzel === p.kuerzel) || { wahl: '', danke: false, texte: [] };
   const o = { format: 'teamkit-reaktion', version: 1, zu: id, von: p, wahl: alt.wahl, danke: alt.danke, texte: alt.texte.slice(), am: new Date().toISOString() };
-  aendern(o);
-  try { await schreibe(`r-${id}~${sicher(p.kuerzel)}.json`, o); } catch (e) { toast('Nicht gespeichert: ' + (e.message || e.name)); return; }
-  await laden(); render();
+  const nein = aendern(o); if (typeof nein === 'string') { toast(nein); return false; }
+  try { await schreibe(name, o); } catch (e) { nichtGespeichert(e); return false; }
+  if (gespeichert) gespeichert();
+  await laden(); render(); return true;
 }
 
 /* ---------- Anzeige ---------- */
@@ -708,12 +775,21 @@ function behalteFokus(fn) {
   if (neu && !neu.disabled) neu.focus();
   else if (neu && d.aktion === 'kal-monat') { const x = document.querySelector('[data-aktion="kal-monat"]:not(:disabled)'); if (x) x.focus(); }
 }
+/** Das offene Antwortfeld der sichtbaren Ansicht (in den ausgeblendeten kann noch ein altes stehen). */
+const antwortFeld = () => document.querySelector(`#${S.ansicht} form[data-antwort] input`);
 function render() {
+  const alt = antwortFeld(), merke = alt && { id: alt.form.dataset.antwort, wert: alt.value, fokus: document.activeElement === alt, von: alt.selectionStart, bis: alt.selectionEnd };
   behalteFokus(() => {
     if (S.ansicht === 'morgen') renderMorgen();
     else if (S.ansicht === 'team') renderTeam();
     else if (S.ansicht === 'archiv') renderArchiv();
   });
+  if (S.ansicht === 'morgen' || S.ansicht === 'team') S.gezeigt = S.gelesen;
+  const neu = antwortFeld(); if (!neu) return;
+  const selbe = merke && merke.id === neu.form.dataset.antwort;   // angefangene Antwort über das Neuzeichnen retten
+  if (selbe) neu.value = merke.wert;
+  if (!selbe || merke.fokus) neu.focus();
+  if (selbe && merke.fokus) neu.setSelectionRange(merke.von, merke.bis);
 }
 function namenListe(l) { return l.map(x => istIch(x.von) ? 'du' : esc(vorname(x.von.name))).join(', '); }
 function antwortenHtml(e, r) {
@@ -772,9 +848,8 @@ function renderMorgen() {
   const neu = giltNeu().sort((a, b) => (b.wichtig - a.wichtig) || b.am.localeCompare(a.am));
   $('mNeuZahl').textContent = neu.length ? `${neu.length} seit deinem letzten Besuch` : '';
   S.morgenNeu = neu.length; $('losText').textContent = neu.length > 3 ? `Los geht’s · noch ${neu.length - 3} neu` : 'Los geht’s';
-  for (const e of neu.slice(0, 3)) S.offen.add(e.id);
+  for (const e of neu.slice(0, 3)) if (!S.morgenAuf.has(e.id)) { S.morgenAuf.add(e.id); S.offen.add(e.id); }   // einmal aufklappen – zugeklappt bleibt zu
   $('mNeu').innerHTML = neu.length ? neu.slice(0, 3).map(e => giltHtml(e)).join('') + (neu.length > 3 ? `<button class="tx" type="button" data-aktion="zu-team">und ${neu.length - 3} weitere</button>` : '') : '<div class="leer">Nichts Neues seit deinem letzten Besuch.</div>';
-  const f = document.querySelector('#morgen form[data-antwort] input'); if (f) f.focus();
 }
 function renderTeam() {
   renderKal();
@@ -790,7 +865,6 @@ function renderTeam() {
   $('tGilt').innerHTML = g.length ? g.map(e => giltHtml(e)).join('') : '<div class="leer">Noch nichts. Neue Regeln, Änderungen und Neuigkeiten fürs Büro kommen hierher.</div>';
   const n = S.gilt.filter(e => e.erledigt).length; $('btnArchiv').textContent = n ? `Archiv durchsuchen · ${n} erledigt` : 'Archiv (noch leer)';
   $('giltForm').hidden = !S.giltZeigen;
-  const f = document.querySelector('#team form[data-antwort] input'); if (f) f.focus();
 }
 function renderKal() {
   const h = heute0(), max = plusTage(h, TERMIN_MAX), heuteK = isoTag(h);
@@ -808,7 +882,7 @@ function renderKal() {
     <button class="icon" type="button" data-aktion="kal-monat" data-wert="-1" aria-label="Voriger Monat"${zurueck ? ' disabled' : ''}><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
     <button class="icon" type="button" data-aktion="kal-monat" data-wert="1" aria-label="Nächster Monat"${vor ? ' disabled' : ''}><svg class="i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button></div>
     <div class="kal-raster" role="group" aria-label="Tag für einen Termin wählen">${z}</div>
-    <p class="kal-fuss">${S.termin ? (termine.has(gew) ? `${termine.get(gew).length} Termin${termine.get(gew).length > 1 ? 'e' : ''} an diesem Tag – ${matchMedia('(max-width:900px)').matches ? 'unten' : 'links'} markiert. Neuen Termin eintragen:` : 'Jetzt links den Termin eintragen.') : 'Tag wählen, um einen Termin einzutragen.'}</p>`;
+    <p class="kal-fuss">${S.termin ? (termine.has(gew) ? `${termine.get(gew).length} Termin${termine.get(gew).length > 1 ? 'e' : ''} an diesem Tag – ${matchMedia('(max-width:900px)').matches ? 'unten' : 'links'} markiert. Neuen Termin eintragen:` : `Jetzt ${matchMedia('(max-width:900px)').matches ? 'unten' : 'links'} den Termin eintragen.`) : 'Tag wählen, um einen Termin einzutragen.'}</p>`;
 }
 function terminWaehlen(k) {
   if (!ichOderFrage()) return;
@@ -823,9 +897,9 @@ function terminWaehlen(k) {
 }
 let markZeit = 0;
 function renderArchiv() {
-  const q = norm($('aSuche').value);
-  const l = S.gilt.filter(e => e.erledigt && (!q || norm(e.titel + ' ' + e.text + ' ' + e.von.name).includes(q))).sort((a, b) => b.erledigt.am.localeCompare(a.erledigt.am));
-  $('aListe').innerHTML = l.length ? l.map(e => giltHtml(e, true)).join('') : `<div class="leer">${q ? 'Nichts gefunden.' : 'Noch nichts erledigt.'}</div>`;
+  const q = $('aSuche').value.split(/\s+/).map(norm).filter(Boolean);   // jedes Wort muss vorkommen, die Reihenfolge ist egal
+  const l = S.gilt.filter(e => { const t = norm(e.titel + ' ' + e.text + ' ' + e.link + ' ' + e.von.name); return e.erledigt && q.every(w => t.includes(w)); }).sort((a, b) => b.erledigt.am.localeCompare(a.erledigt.am));
+  $('aListe').innerHTML = l.length ? l.map(e => giltHtml(e, true)).join('') : `<div class="leer">${q.length ? 'Nichts gefunden.' : 'Noch nichts erledigt.'}</div>`;
 }
 function dauerHinweis() {
   const t = S.termin;
@@ -839,7 +913,7 @@ function verlasseMorgen() {
   lokal.set('teamkit-morgen', isoTag(new Date()));
   S.antwortOffen = ''; S.offen.clear();
   if (S.morgenNeu > 3) { zuTeam(); return; }   // nicht alles gesehen: „Neu“-Marken bleiben, auch eingebettet (dort gibt es „Zurück zum Projekt“)
-  lokal.set('teamkit-gilt-gesehen', new Date().toISOString());
+  giltGesehenMerken();
   if (EIN) { melden(); an({ quelle: 'teamkit', art: 'schliessen' }); }
   else zuTeam();
 }
@@ -851,7 +925,7 @@ function teamZeigen() {
 }
 function zuTeam() {
   teamZeigen();
-  lokal.set('teamkit-gilt-gesehen', new Date().toISOString()); melden();
+  giltGesehenMerken(); melden();
 }
 
 /* ---------- Formulare ---------- */
@@ -859,31 +933,38 @@ $('kText').addEventListener('input', dauerHinweis);
 $('kDauer').addEventListener('change', dauerHinweis);
 $('kurzForm').addEventListener('submit', async ev => {
   ev.preventDefault();
+  if (S.postet) return;   // zweites Enter, während noch gespeichert wird
   const text = $('kText').value.trim(); $('kFehler').textContent = '';
   if (!text) { $('kFehler').textContent = 'Bitte erst etwas schreiben.'; $('kText').focus(); return; }
   const t = S.termin, zeit = t && /^([01]\d|2[0-3]):[0-5]\d$/.test($('kZeit').value) ? $('kZeit').value : '';
   const bis = t ? abend(t) : bisAus($('kDauer').value, text);
-  if (await speichern('kurz', { text, umfrage: $('kUmfrage').checked, bis: bis.toISOString(), ...(t ? { termin: isoTag(t), farbe: naechsteFarbe(), ...(zeit ? { zeit } : {}) } : {}) }, null, t)) {
+  S.postet = true;
+  const ok = await speichern('kurz', { text, umfrage: $('kUmfrage').checked, bis: bis.toISOString(), ...(t ? { termin: isoTag(t), farbe: naechsteFarbe(), ...(zeit ? { zeit } : {}) } : {}) }, null, t).finally(() => { S.postet = false; });
+  if (ok) {
     $('kText').value = ''; $('kUmfrage').checked = false; $('kDauer').value = 'auto'; $('kZeit').value = ''; S.termin = null;
     toast(t ? 'Termin eingetragen – ' + terminText(isoTag(t), zeit) + '.' : 'Gepostet – ' + bisText(bis).replace(/\.$/, '') + '.'); render();   // „bis Fr, 18.12.“ endet schon mit Punkt
   }
 });
 function giltFormAuf(e) {
   const p = ichOderFrage(); if (!p) return;
+  if (S.giltZeigen && !giltUnveraendert()) { toast('Dein Text steht noch im Formular – bitte erst speichern oder abbrechen.'); $('gTitel').focus(); return; }
   S.giltBearbeite = e || null; S.giltZeigen = true;
   $('gfTitel').textContent = e ? 'Bearbeiten' : 'Neu fürs Büro'; $('gSenden').textContent = e ? 'Speichern' : 'Posten';
   $('gTitel').value = e ? e.titel : ''; $('gText').value = e ? e.text : ''; $('gLink').value = e ? e.link : ''; $('gWichtig').checked = e ? e.wichtig : false;
   $('gName').textContent = 'Erscheint mit deinem Namen: ' + (e ? e.von.name : p.name); $('gFehler').textContent = '';
-  $('giltForm').hidden = false; $('gTitel').focus();
+  S.giltStart = giltFelder(); $('giltForm').hidden = false; $('gTitel').focus();
 }
+const giltFelder = () => JSON.stringify([$('gTitel').value.trim(), $('gText').value.trim(), $('gLink').value.trim(), $('gWichtig').checked]);
+const giltUnveraendert = () => giltFelder() === S.giltStart;
+function giltFormZu() { S.giltZeigen = false; S.giltBearbeite = null; $('giltForm').hidden = true; }
 $('btnNeueRegel').onclick = () => giltFormAuf(null);
-$('gAbbrechen').onclick = () => { S.giltZeigen = false; S.giltBearbeite = null; $('giltForm').hidden = true; };
+$('gAbbrechen').onclick = () => { giltFormZu(); nachsehen(); };
 $('giltForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   const titel = $('gTitel').value.trim();
   if (!titel) { $('gFehler').textContent = 'Bitte eine Überschrift eintragen.'; $('gTitel').focus(); return; }
   $('gSenden').disabled = true;
-  const alt = S.giltBearbeite;
+  const alt = S.giltBearbeite && (S.gilt.find(x => x.id === S.giltBearbeite.id) || S.giltBearbeite);   // inzwischen erledigt? Dann bleibt es das
   const ok = await speichern('gilt', { ...(alt ? giltDaten(alt) : {}), titel, text: $('gText').value.trim(), link: $('gLink').value.trim(), wichtig: $('gWichtig').checked }, alt);
   $('gSenden').disabled = false;
   if (ok) { S.giltZeigen = false; S.giltBearbeite = null; toast(alt ? 'Gespeichert.' : 'Gepostet.'); render(); }
@@ -898,10 +979,11 @@ document.addEventListener('click', async ev => {
   else if (a === 'termin-weg') terminWaehlen('');
   else if (a === 'kal-monat') { const m = S.kalMonat; S.kalMonat = new Date(m.getFullYear(), m.getMonth() + +k.dataset.wert, 1); behalteFokus(renderKal); $('kalAnsage').textContent = `${monat(S.kalMonat)} ${S.kalMonat.getFullYear()}`; }
   else if (a === 'los') verlasseMorgen();
+  else if (a === 'zu-team' && !S.tk) zeige('zugang');   // „Über TeamKit“ ohne Ordner: zurück zum Zugang
   else if (a === 'zu-team') { if (S.ansicht === 'morgen') { lokal.set('teamkit-morgen', isoTag(new Date())); } zuTeam(); }
   else if (a === 'auf') { if (S.offen.has(id)) S.offen.delete(id); else S.offen.add(id); render(); }
-  else if (a === 'danke' && e) reaktion(id, o => { o.danke = !o.danke; });
-  else if (a === 'wahl' && e) reaktion(id, o => { o.wahl = o.wahl === k.dataset.wert ? '' : k.dataset.wert; });
+  else if (a === 'danke' && e) { const an = k.getAttribute('aria-pressed') !== 'true'; reaktion(id, o => { o.danke = an; }); }   // Ziel vom Knopf: ein Doppelklick nimmt nichts zurück
+  else if (a === 'wahl' && e) { const wahl = k.getAttribute('aria-pressed') === 'true' ? '' : k.dataset.wert; reaktion(id, o => { o.wahl = wahl; }); }
   else if (a === 'antworten') { if (ichOderFrage()) { S.antwortOffen = id; render(); } }
   else if (a === 'frage') { S.frage = id + ':' + k.dataset.wert; render(); }
   else if (a === 'frage-nein') { S.frage = ''; render(); }
@@ -910,29 +992,33 @@ document.addEventListener('click', async ev => {
   else if (a === 'wieder' && e && istIch(e.von)) { S.frage = ''; const d = giltDaten(e); delete d.erledigt; if (await speichern('gilt', d, e)) { toast('Wieder unter „Gilt jetzt“.'); if (S.ansicht === 'archiv') { S.offen.add(id); zeige('team'); const z = document.querySelector(`#tGilt [data-aktion="auf"][data-id="${CSS.escape(id)}"]`); if (z) { z.scrollIntoView({ block: 'center' }); z.focus({ preventScroll: true }); } return; } } render(); }
   else if (a === 'g-bearbeiten' && e && istIch(e.von)) giltFormAuf(e);
   else if (a === 'kopieren') { try { await navigator.clipboard.writeText(k.dataset.wert); toast('Pfad kopiert.'); } catch (x) { toast('Kopieren ging nicht – bitte von Hand markieren.'); } }
-  else if (a === 'schreiben') { S.schreiben = await erlaubt(S.tk, 'readwrite', true); meldung('warn', S.schreiben ? '' : '<span>Ohne Erlaubnis kann TeamKit nur lesen.</span><button class="sp-knopf" type="button" data-aktion="schreiben">Schreiben erlauben</button>', 'schreiben'); }
-  else if (a === 'neuladen') { await laden(); render(); }
+  else if (a === 'schreiben') { S.schreiben = await erlaubt(S.tk, 'readwrite', true); schreibHinweis(); }
+  else if (a === 'neuladen') { await erlaubt(S.tk, 'read', true); await laden(); render(); }
+  else if (a === 'ich-lassen') ichBanner();
   else if (a === 'name') { const n = (($('nameFrei') || {}).value || '').trim(); if (n) { lokal.set('teamkit-name', n.slice(0, 40)); ichBanner(); render(); } else { toast('Bitte erst deinen Namen eintragen.'); $('nameFrei').focus(); } }
 });
 document.addEventListener('submit', ev => {
   const f = ev.target.closest('form[data-antwort]'); if (!f) return;
   ev.preventDefault();
-  const text = f.querySelector('input').value.trim(), id = f.dataset.antwort; if (!text) return;
-  S.antwortOffen = ''; reaktion(id, o => { o.texte.push({ text: text.slice(0, 200), am: new Date().toISOString() }); });
+  const text = f.querySelector('input').value.trim(), id = f.dataset.antwort; if (!text || S.postet) return;
+  S.postet = true;   // das Feld geht erst zu, wenn die Antwort gespeichert ist
+  reaktion(id, o => { if (o.texte.length >= ANTWORTEN_MAX) return `Mehr als ${ANTWORTEN_MAX} Antworten von dir passen nicht an einen Beitrag.`; o.texte.push({ text: text.slice(0, 200), am: new Date().toISOString() }); },
+    () => { if (S.antwortOffen === id) S.antwortOffen = ''; }).finally(() => { S.postet = false; });
 });
 /** „Zurück“ im Rahmen (Knopf oder Esc): Guten Morgen wie „Los geht’s“, sonst als gesehen merken und schließen. */
 function zurueck() {
   if (S.ansicht === 'morgen') { verlasseMorgen(); return; }
-  if (S.tk && S.ansicht !== 'zugang') lokal.set('teamkit-gilt-gesehen', new Date().toISOString());
-  S.antwortOffen = ''; S.frage = ''; melden(); an({ quelle: 'teamkit', art: 'schliessen' });
+  if (S.tk && S.ansicht !== 'zugang') giltGesehenMerken();
+  S.antwortOffen = ''; S.frage = '';
+  if (S.giltZeigen && giltUnveraendert()) giltFormZu();
+  melden(); an({ quelle: 'teamkit', art: 'schliessen' });
 }
 $('btnZurueck').onclick = zurueck;
-const giltFormLeer = () => !$('gTitel').value.trim() && !$('gText').value.trim() && !$('gLink').value.trim();
 document.addEventListener('keydown', ev => {
   if (!EIN || ev.key !== 'Escape' || ev.defaultPrevented) return;
   if ($('mehr').open) { $('mehr').open = false; return; }
-  const antw = document.querySelector('form[data-antwort] input');
-  if ((S.giltZeigen && !giltFormLeer()) || (antw && antw.value.trim())) return;   // nichts Getipptes verwerfen
+  const antw = antwortFeld();
+  if ((S.giltZeigen && !giltUnveraendert()) || (antw && antw.value.trim())) return;   // nichts Getipptes verwerfen
   ev.preventDefault(); zurueck();
 });
 /** Fokus nach dem Öffnen: Überschrift des Zugangs, „Los geht’s“ oder das Eingabefeld.
@@ -948,7 +1034,8 @@ function fokusErstes() {
 async function oeffnen(d) {
   const pr = typeof d.projekt === 'string' ? d.projekt.trim().slice(0, 40) : '';
   $('zurueckText').textContent = pr ? 'Zurück zum Projekt ' + pr : 'Zurück zur Projektzentrale';
-  if (S.tk) await laden();
+  if (S.tk) { await laden(); ichBanner(); }   // „Ich bin …“ kann inzwischen in der Projektzentrale gesetzt sein
+  else if (S.archiv) await verbinden(false);   // inzwischen erlaubt, angelegt oder Netzlaufwerk wieder da?
   if (!S.tk || S.ansicht === 'zugang') { fokusErstes(); return; }   // Zugang bleibt – der Klick im sichtbaren Rahmen darf dann nach der Erlaubnis fragen
   const id = typeof d.id === 'string' ? d.id : '', e = id && giltAktiv().find(x => x.id === id);
   if (e) {
@@ -960,7 +1047,7 @@ async function oeffnen(d) {
 }
 function zu() {
   S.antwortOffen = ''; S.frage = '';
-  if (S.giltZeigen && giltFormLeer()) { S.giltZeigen = false; S.giltBearbeite = null; }
+  if (S.giltZeigen && giltUnveraendert()) giltFormZu();
   render(); melden();
 }
 window.addEventListener('message', ev => {
@@ -977,13 +1064,13 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target
 $('btnArchiv').onclick = () => { $('aSuche').value = ''; zeige('archiv'); };
 $('mMorgen').onclick = () => zeige('morgen');
 $('mArchiv').onclick = () => { $('aSuche').value = ''; zeige('archiv'); };
-$('mIch').onclick = () => { lokal.set(ICH_KEY, ''); lokal.set('teamkit-name', ''); $('mehr').open = false; ichBanner(); render(); };
+$('mIch').onclick = () => { $('mehr').open = false; ichBanner(true); const f = $('ichWahl') || $('nameFrei'); if (f) f.focus(); };
 $('mOrdner').onclick = () => { $('mehr').open = false; if ('showDirectoryPicker' in window) archivWaehlen(); else toast('Das geht nur in Edge oder Chrome.'); };
 $('mUeber').onclick = () => zeige('ueber');
 $('mRueck').addEventListener('click', () => { $('mehr').open = false; });
-$('btnNeuLaden').onclick = async () => { await fotosLaden(); await laden(); render(); toast('Aktuell.', 1500); };
+$('btnNeuLaden').onclick = async () => { await personenLaden(); await fotosLaden(); await laden(); ichBanner(); render(); if (!S.meldungen.has('lesen')) toast('Aktuell.', 1500); };
 
-/* Alle 60 s und beim Zurückkommen nachsehen – nie, während jemand tippt oder ein Formular offen ist */
+/* Alle 60 s und beim Zurückkommen nachsehen. Gelesen (und der Projektzentrale gemeldet) wird immer, neu gezeichnet nie, während jemand tippt oder ein Formular offen ist */
 async function nachsehen() {
   const tag = isoTag(new Date());
   if (tag !== S.tagStand) {   // App blieb über Nacht offen
@@ -992,10 +1079,10 @@ async function nachsehen() {
     if (S.termin && S.termin < h) S.termin = null;
     S.renderFaellig = true;
   }
-  if (!S.tk || document.hidden || S.giltZeigen) return;
-  const el = document.activeElement, antw = document.querySelector('form[data-antwort] input');
-  const tippt = (el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.value) || (antw && antw.value);
+  if (!S.tk || document.hidden) return;
   if (await laden()) S.renderFaellig = true;
+  const el = document.activeElement, antw = antwortFeld();
+  const tippt = S.giltZeigen || (el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.value) || (antw && antw.value);
   if (S.renderFaellig && !tippt) { S.renderFaellig = false; render(); }
 }
 document.addEventListener('focusout', ev => {
