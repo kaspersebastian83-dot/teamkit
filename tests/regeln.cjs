@@ -63,6 +63,19 @@ const de = d => d.toLocaleDateString('de-DE');
     assert.equal(T.seit('2025-03-04T08:00:00Z'), 'seit 04.03.2025', 'Vorjahr mit Jahr');
   });
 
+  await ok('Datum im Text: mehrere Tage am Stück – bis zum letzten (0.5.5)', () => {
+    const T = sitzung(), bis = t => de(T.bisAus('auto', t));   // heute = Freitag, 20.11.2026
+    for (const [t, soll] of [['Urlaub vom 23.11. bis 27.11.', '27.11.2026'], ['Urlaub 23.11.–27.11.', '27.11.2026'], ['Urlaub 23.-27.11.', '27.11.2026'], ['Urlaub Montag, 23.11. bis Freitag, 27.11.', '27.11.2026'],
+      ['Betriebsferien 23.12. bis 8.1.', '8.1.2027'], ['Messe 7. bis 9. Dezember', '9.12.2026'], ['Messe 7. Dezember bis 9. Dezember', '9.12.2026'], ['Umbau 18.11. bis 25.11.', '25.11.2026'],
+      ['Montag bis Mittwoch Schulung', '25.11.2026'], ['Samstag und Sonntag Bereitschaft', '22.11.2026'], ['Freitag bis Montag zu', '23.11.2026'], ['Montag, Dienstag und Mittwoch Schulung', '25.11.2026'],
+      ['morgen bis Dienstag unterwegs', '24.11.2026'], ['heute bis Mittwoch', '25.11.2026'], ['Montag, 10 Uhr bis Dienstag, 16 Uhr', '24.11.2026'], ['Montag Morgen bis Dienstag', '24.11.2026'], ['23.11. und 24.11. Schulung', '24.11.2026'],
+      // kein Zeitraum: wie bisher der erste Tag
+      ['Montag 10 bis 12 Uhr Schulung', '23.11.2026'], ['Treffen 23.11. – 10.30 Uhr', '23.11.2026'], ['Treffen 23.11., Protokoll folgt am 30.11.', '23.11.2026'], ['Bitte bis Montag melden', '23.11.2026'], ['25.11. bis 24.11.', '25.11.2026']])
+      assert.equal(bis(t), soll, t);
+    assert.equal(T.erkenneTag('Urlaub vom 23.11. bis 27.11., Vertretung Ben').wort, '23.11. bis 27.11.');
+    assert.equal(T.erkenneTag('montag bis mittwoch').wort, 'montag bis mittwoch');
+  });
+
   /** _TeamKit im Speicher: genug für laden/schreibe */
   const ordner = () => {
     const d = new Map(); let mod = 1;

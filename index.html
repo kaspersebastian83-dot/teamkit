@@ -349,7 +349,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--navy);margin:0}
    Liest: Fotos/<Kürzel>.jpg|png und <Archivordner>/_Spektron-Mitarbeiter.json. Löscht nie Dateien. */
 const APP_VERSION = '0.5.5';
 const AENDERUNGEN = [
-  ['0.5.5', '29.12.2026', 'Antworten, Danke und Umfragen gehen nicht mehr verloren, wenn TeamKit in zwei Fenstern offen ist, man schnell hintereinander klickt oder das Speichern scheitert. „Wer bist du?“ reagiert wieder auf die Auswahl, und „Ich bin … ändern“ behält deinen Namen, bis du einen neuen wählst. Zweimal Enter postet nur einmal. Datum im Text: „Freitagmittag“, „Freitag Morgen“ und „8. Januar“ werden erkannt, „heute Morgen“ heißt nicht mehr „morgen“. „Gilt jetzt“ zählt erst als gesehen, wenn es auf dem Schirm stand. Auf der Guten-Morgen-Seite lassen sich Beiträge zuklappen. Eine kurz gesperrte Datei blendet nicht mehr alles aus, und ein getrenntes Netzlaufwerk heißt nicht mehr „Ordner fehlt“.'],
+  ['0.5.5', '29.12.2026', 'Antworten, Danke und Umfragen gehen nicht mehr verloren, wenn TeamKit in zwei Fenstern offen ist, man schnell hintereinander klickt oder das Speichern scheitert. „Wer bist du?“ reagiert wieder auf die Auswahl, und „Ich bin … ändern“ behält deinen Namen, bis du einen neuen wählst. Zweimal Enter postet nur einmal. Datum im Text: „Freitagmittag“, „Freitag Morgen“ und „8. Januar“ werden erkannt, „heute Morgen“ heißt nicht mehr „morgen“. Bei mehreren Tagen („4.1. bis 8.1.“, „Montag bis Mittwoch“) bleibt eine Notiz bis zum letzten Tag. „Gilt jetzt“ zählt erst als gesehen, wenn es auf dem Schirm stand. Auf der Guten-Morgen-Seite lassen sich Beiträge zuklappen. Eine kurz gesperrte Datei blendet nicht mehr alles aus, und ein getrenntes Netzlaufwerk heißt nicht mehr „Ordner fehlt“.'],
   ['0.5.4', '02.12.2026', 'In der Projektzentrale gibt es „Nur ausprobieren“ nicht mehr – dort sähe sonst niemand, was du postest. An eigenen Beiträgen steht statt des Danke-Knopfs nur noch, wie oft sich jemand bedankt hat. „Wieder aktiv machen“ im Archiv führt zurück zu „Gilt jetzt“ und zeigt den Beitrag. Enter im Namensfeld übernimmt den Namen.'],
   ['0.5.3', '02.12.2026', 'Kleinigkeiten aus dem Durchklicken: Die Meldung nach dem Posten hat keinen doppelten Punkt mehr („bis Fr, 18.12.“). „Über TeamKit“ erklärt den Team-Knopf der Projektzentrale in Alltagssprache statt mit Technikbegriffen. Kein schwarzer Rahmen mehr um die Überschrift der Zugangsseite. „Übernehmen“ ohne Namen sagt jetzt, was fehlt.'],
   ['0.5.2', '21.11.2026', 'In der Projektzentrale: Öffnet sich TeamKit auf einem langsamen Rechner erst, wenn man schon wieder in der Projektzentrale ist, bleibt der Tastatur-Fokus dort – Esc und F1 gehen nicht mehr versehentlich an TeamKit. Das Menü oben rechts heißt „Mehr …“ wie in den anderen Spektron-Apps, der Link darin „💬 Rückmeldung ↗“ (Tooltip „Fehler oder Wunsch melden“).'],
@@ -429,30 +429,48 @@ function wann(iso) {
 }
 const datum = iso => { const d = new Date(iso); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
 const seit = iso => { const d = new Date(iso); const n = tageBis(d); return n === 0 ? 'seit heute' : n === -1 ? 'seit gestern' : `seit ${pad(d.getDate())}.${pad(d.getMonth() + 1)}.` + (d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() : ''); };
-/** Tag aus dem Text erkennen: „heute“, „morgen“, „übermorgen“, Wochentage, „20.11.“ / „20.11.2026“ / „8. Januar“. Gibt {tag, wort} oder null. */
+/** Tag aus dem Text erkennen: „heute“, „morgen“, „übermorgen“, Wochentage, „20.11.“ / „20.11.2026“ / „8. Januar“. Gibt {tag, wort} oder null.
+    Mehrere Tage am Stück („4.1. bis 8.1.“, „Montag bis Mittwoch“, „4.1. und 5.1.“): der letzte zählt (Dr. S, 30.12.2026). */
 const B = '(?<![a-zäöüß])', E = '(?![a-zäöüß])';
 const MONATE = ['jan', 'feb', 'mär', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'];
-/** „20.11.“, „20.11.26“, „20.11.2026“ oder „8. Januar“, „8. Jan. 2027“ */
-const DATUM_RE = /(?<!\d)(\d{1,2})\.(?:(\d{1,2})\.(\d{4}|\d{2})?(?!\d)|\s?(januar|jan|februar|feb|märz|april|apr|mai|juni|juli|august|aug|september|sept|sep|oktober|okt|november|nov|dezember|dez)(?![a-zäöüß])(?:\.?\s(20\d\d)(?!\d))?)/g;
+/** „20.11.“, „20.11.26“, „20.11.2026“ oder „8. Januar“, „8. Jan. 2027“ – fünf Gruppen, siehe datumAus */
+const DATUM_Q = '(?<!\\d)(\\d{1,2})\\.(?:(\\d{1,2})\\.(\\d{4}|\\d{2})?(?!\\d)|\\s?(januar|jan|februar|feb|märz|april|apr|mai|juni|juli|august|aug|september|sept|sep|oktober|okt|november|nov|dezember|dez)(?![a-zäöüß])(?:\\.?\\s(20\\d\\d)(?!\\d))?)';
+const TAGE_Q = WOCHENTAGE.join('|').toLowerCase(), ZEIT_Q = 'abend|morgen|früh|vormittag|mittag|nachmittag|nacht';
+const TAG_Q = `${B}(${TAGE_Q})(?:${ZEIT_Q})?s?${E}`;
+/** Nächster Tag direkt dahinter: Uhrzeit/Tageszeit überspringen, dann „bis“, „–“, „und“ oder Komma, dann Datum, Wochentag oder (über)morgen. */
+const WEITER_RE = new RegExp(`^(?:\\s+(?:${ZEIT_Q})${E})?(?:,?\\s*(?:(?:ab|um)\\s+)?\\d{1,2}(?:[:.]\\d\\d)?\\s*uhr)?(?:\\s*(?:[–—-]|,?\\s*(?:bis|und)${E}|,)\\s*(?:(?:einschließlich|zum|am|den)\\s+)*)(?:(?:(?:${TAGE_Q}),?\\s+(?:(?:den|dem)\\s+)?)?${DATUM_Q}|${TAG_Q}|${B}(übermorgen|morgen)${E})`);
+/** Datum aus den Gruppen von DATUM_Q, frühestens am Tag ab – sonst null. Ohne Jahr ins nächste Jahr nur, wenn es bald ist („09.01.“ im
+    Dezember) – ein vergangenes Datum („Sommerfest 12.09.“) zählt nicht (Audit Lauf 3, C12); „31.02.“ gibt es nicht. */
+function datumAus(m, ab) {
+  const jahr = m[3] || m[5], tagZ = +m[1], mon = m[4] ? MONATE.indexOf(m[4].slice(0, 3)) + 1 : +m[2];
+  const am = y => { const d = new Date(y, mon - 1, tagZ); return d.getDate() === tagZ && d.getMonth() === mon - 1 ? d : null; };
+  if (jahr) { const d = am(jahr.length === 2 ? 2000 + +jahr : +jahr); return d && d >= ab ? d : null; }
+  let d = am(ab.getFullYear()); if (d && d >= ab) return d;
+  d = d && am(ab.getFullYear() + 1); return d && Math.round((d - ab) / 86400000) <= KURZ_DATUM_MAX ? d : null;
+}
 function erkenneTag(text) {
-  const t = String(text).toLowerCase(), h = heute0();
-  for (const m of t.matchAll(DATUM_RE)) {   // erster gültiger Treffer: „0.4.2“ und „31.02.“ zählen nicht
-    const jahr = m[3] || m[5], tagZ = +m[1], mon = m[4] ? MONATE.indexOf(m[4].slice(0, 3)) + 1 : +m[2], y = jahr ? (jahr.length === 2 ? 2000 + +jahr : +jahr) : h.getFullYear();
-    const gueltig = d => d.getDate() === tagZ && d.getMonth() === mon - 1;
-    let d = new Date(y, mon - 1, tagZ); if (!gueltig(d)) continue;
-    // ohne Jahr ins nächste Jahr nur, wenn es bald ist („09.01.“ im Dezember) – ein vergangenes Datum („Sommerfest 12.09.“) zählt nicht (Audit Lauf 3, C12)
-    if (!jahr && d < h) { d = new Date(y + 1, mon - 1, tagZ); if (!gueltig(d) || tageBis(d) > KURZ_DATUM_MAX) continue; }
-    if (d >= h) return { tag: d, wort: String(text).slice(m.index, m.index + m[0].length) };
-  }
-  if (new RegExp(B + 'übermorgen' + E).test(t)) return { tag: plusTage(h, 2), wort: 'übermorgen' };
+  const t = String(text).toLowerCase(), h = heute0(), ab = (m, tag, wort) => letzterTag(String(text), t, m, tag, wort);
+  for (const m of t.matchAll(new RegExp(DATUM_Q, 'g'))) { const d = datumAus(m, h); if (d) return ab(m, d); }   // erster gültiger Treffer: „0.4.2“ zählt nicht
+  let m = new RegExp(B + 'übermorgen' + E).exec(t); if (m) return ab(m, plusTage(h, 2), 'übermorgen');
   // „Guten Morgen“, „heute Morgen“, „am Morgen“, „Freitag Morgen“ meinen die Tageszeit, nicht den nächsten Tag
-  if (new RegExp(B + 'morgen' + E).test(t.replace(new RegExp(`${B}(guten|gestern|heute|am|jeden|diesen|${WOCHENTAGE.join('|').toLowerCase()})\\s+morgen${E}`, 'g'), '$1'))) return { tag: plusTage(h, 1), wort: 'morgen' };
-  for (let i = 0; i < 7; i++) {
-    const w = WOCHENTAGE[i].toLowerCase();
-    if (new RegExp(B + w + '(abend|morgen|früh|vormittag|mittag|nachmittag|nacht)?s?' + E).test(t)) return { tag: plusTage(h, (i - h.getDay() + 7) % 7), wort: WOCHENTAGE[i] };
-  }
+  m = new RegExp(`(?<!${B}(?:guten|gestern|heute|am|jeden|diesen|${TAGE_Q})\\s+)${B}morgen${E}`).exec(t); if (m) return ab(m, plusTage(h, 1), 'morgen');
+  m = new RegExp(TAG_Q).exec(t);
+  if (m) { const i = TAGE_Q.split('|').indexOf(m[1]); return ab(m, plusTage(h, (i - h.getDay() + 7) % 7), WOCHENTAGE[i]); }
   if (new RegExp(B + '(heute|heut)' + E).test(t)) return { tag: h, wort: 'heute' };
   return null;
+}
+/** Von einem erkannten Tag aus weiterlesen, solange direkt der nächste folgt. */
+function letzterTag(text, t, m, tag, wort) {
+  let ende = m.index + m[0].length, weiter = false;
+  for (let n; (n = WEITER_RE.exec(t.slice(ende)));) {
+    let d;
+    if (n[1]) d = datumAus(n, tag);
+    else if (n[6]) d = plusTage(tag, ((TAGE_Q.split('|').indexOf(n[6]) - tag.getDay() + 6) % 7) + 1);
+    else d = plusTage(heute0(), n[7] === 'morgen' ? 1 : 2);
+    if (!d || d < tag) break;
+    tag = d; ende += n[0].length; weiter = true;
+  }
+  return { tag, wort: weiter || !wort ? text.slice(m.index, ende) : wort };
 }
 function bisAus(wahl, text) {
   let d;

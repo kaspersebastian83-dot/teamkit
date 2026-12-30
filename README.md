@@ -3,7 +3,7 @@
 Was ist heute und morgen los, und was gilt im Büro – Teil der Spektron-Suite. Eine einzelne HTML-Datei, ohne Server, ohne fremde Skripte. Schrift: Inter (`fonts/`, SIL Open Font License) liegt im Repo und wird offline mitgespeichert – kein Abruf aus dem Netz.
 
 - **Guten Morgen** (einmal am Tag, nur wenn etwas los oder neu ist): „Heute & morgen“, höchstens drei neue „Gilt jetzt“-Beiträge, Knopf „Los geht’s“.
-- **Heute & morgen:** kurze Notizen und Umfragen, nach Tagen sortiert. Die Dauer kommt aus dem Text („morgen“, „Freitag“, „Freitagmittag“, „18.12.“, „8. Januar“; „heute Morgen“ ist heute), sonst bis heute Abend; von Hand höchstens eine Woche. Danke, Antworten, Umfrage mit Namen.
+- **Heute & morgen:** kurze Notizen und Umfragen, nach Tagen sortiert. Die Dauer kommt aus dem Text („morgen“, „Freitag“, „Freitagmittag“, „18.12.“, „8. Januar“; „heute Morgen“ ist heute; bei „4.1. bis 8.1.“ oder „Montag bis Mittwoch“ zählt der letzte Tag), sonst bis heute Abend; von Hand höchstens eine Woche. Danke, Antworten, Umfrage mit Namen.
 - **Kalender** (oben rechts, auf dem Handy oben): Tag wählen, Text und freiwillig eine Uhrzeit eintragen. Der Termin steht sofort links unter seinem Datum und verschwindet, wenn der Tag vorbei ist. Bis zu einem Jahr im Voraus; Tage mit Terminen sind in der Farbe des Termins markiert; ein Klick auf so einen Tag hebt seine Termine links kurz hervor.
 - **Gilt jetzt:** Regeln, Änderungen, Neuigkeiten fürs Büro. Bleiben, bis der Schreiber sie als erledigt markiert; danach im durchsuchbaren Archiv. „Wichtig“ wird oben angeheftet.
 - Der Name des Schreibers kommt automatisch aus „Ich bin …“ (gleiche Einstellung wie in der Projektzentrale, Liste aus `_Spektron-Mitarbeiter.json`).
